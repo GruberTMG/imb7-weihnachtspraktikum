@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Praktikum in der Weihnachtswerkstatt</title>
+<style>
+:root{
+  --night1:#0e2638; --night2:#1a4560;
+  --red:#b8312f; --red-d:#8f201e; --green:#1f5c46; --green-d:#143e30; --gold:#e3a83a;
+  --cream:#fdf6e8; --paper:#fffbf2; --ink:#3b2a1d; --muted:#7a6656; --wood:#8a5a34; --wood-d:#5e3b20;
+  --ok:#2e8b57; --okbg:#e6f5ec; --bad:#c0392b; --badbg:#fbe9e7; --warn:#b7791f; --warnbg:#fdf3e1;
+  --rc:#b8312f; --shadow:0 10px 30px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);
+  background:radial-gradient(ellipse at top,var(--night2),var(--night1) 70%) fixed;font-size:17px;line-height:1.45}
+h1,h2,h3,.serif{font-family:Georgia,Cambria,"Times New Roman",serif}
+button{font:inherit;cursor:pointer}
+b{font-weight:700}
+
+/* Schnee */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#snow i{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);background:#fff;border-radius:50%;
+  opacity:var(--o);animation:fall var(--t) linear var(--dl) infinite}
+@keyframes fall{to{transform:translate(var(--dx),110vh)}}
+
+/* Kopfzeile */
+.top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:9px 20px;background:rgba(9,27,40,.88);backdrop-filter:blur(6px);color:#fff;border-bottom:3px solid var(--gold)}
+.brand{font-size:20px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.brand small{font-weight:400;opacity:.75;font-size:13px;font-family:"Segoe UI",Arial,sans-serif}
+.topr{display:flex;gap:10px;align-items:center;font-size:15px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:var(--gold);color:#3b2a1d;border-radius:999px;padding:3px 12px;font-weight:700}
+.pill.prev{background:rgba(255,255,255,.16);color:#fff;font-weight:400}
+.linkbtn{background:none;border:0;color:#ffd98a;text-decoration:underline;font-size:13px;padding:0}
+
+#app{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:22px 18px 60px}
+.card{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);padding:28px}
+
+/* Buttons */
+.btn{border:0;border-radius:12px;padding:11px 20px;font-weight:700;background:#ece3d4;color:var(--ink);
+  transition:transform .1s,box-shadow .2s,background .2s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-d)}
+.btn.primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 var(--red-d)}
+.btn.ghost{background:transparent;border:2px solid #d9cbb5;color:var(--ink)}
+.btn.big{font-size:19px;padding:13px 26px}
+.btn.small{padding:6px 12px;font-size:15px}
+
+/* Start */
+.start{max-width:820px;margin:6px auto;text-align:center}
+.start .house{width:100%;max-width:470px;height:auto;display:block;margin:0 auto}
+.start h1{font-size:38px;color:var(--red);margin:10px 0 4px;line-height:1.15}
+.lead{font-size:19px;margin:6px auto 10px;max-width:660px}
+.steps{list-style:none;padding:0;text-align:left;max-width:620px;margin:12px auto;display:grid;gap:6px}
+.steps li{background:#f6ecdb;border-radius:10px;padding:8px 12px}
+.form{display:grid;gap:12px;max-width:460px;margin:16px auto 0;text-align:left}
+.form label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.who{font-size:18px;text-align:center}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Werkstattplan */
+.hub{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+.houseb{position:relative;margin-top:118px;background:#f1dfbf;border-radius:0 0 18px 18px;padding:0 18px 18px;box-shadow:var(--shadow)}
+.roofwrap{position:absolute;left:-24px;right:-24px;top:-118px;height:122px}
+.roofwrap svg{width:100%;height:100%;display:block}
+.roof-sign{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--wood);color:#ffe9b0;
+  padding:6px 20px;border-radius:8px;font-size:21px;letter-spacing:2px;font-weight:700;border:3px solid var(--wood-d);
+  white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.lights{display:flex;justify-content:space-between;padding:0 6px;height:18px;position:relative;top:-2px}
+.lights span{width:12px;height:12px;border-radius:50%;margin-top:3px;animation:twinkle 1.6s ease-in-out infinite;animation-delay:var(--d)}
+.lights .l0{background:#ff5a4e}.lights .l1{background:#ffd23f}.lights .l2{background:#3ddc84}.lights .l3{background:#4fb3ff}.lights .l4{background:#ff9f43}
+@keyframes twinkle{50%{opacity:.35;transform:scale(.8)}}
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-top:12px}
+.room{position:relative;text-align:left;background:var(--paper);border:0;border-radius:14px;padding:12px 14px 14px;
+  border-top:8px solid var(--rc);box-shadow:0 4px 0 #d8c4a3;min-height:162px;transition:transform .15s,box-shadow .15s;color:var(--ink)}
+.room:hover{transform:translateY(-3px);box-shadow:0 7px 0 #d8c4a3}
+.ricon{font-size:34px;line-height:1.1}
+.rname{font-size:20px;font-weight:700;margin-top:2px}
+.rtopic{display:inline-block;font-size:13px;background:#f2e6d2;color:var(--rc);border-radius:999px;padding:1px 9px;font-weight:700;margin:3px 0}
+.rwho{font-size:14px;color:var(--muted)}
+.rstat{font-size:13px;color:var(--muted);margin-top:6px}
+.rstat.go{color:var(--warn);font-weight:700}
+.rstamp{position:absolute;right:10px;bottom:10px;transform:rotate(-12deg);border:3px solid var(--rc);color:var(--rc);
+  border-radius:8px;padding:2px 9px;font-weight:900;letter-spacing:2px;font-size:14px;text-align:center;background:rgba(255,251,242,.9);line-height:1.2}
+.rstamp small{display:block;letter-spacing:0;font-size:12px}
+.room.done{background:#fbf6ea}
+.hub-right{display:grid;gap:16px}
+.pass{background:var(--paper);border-radius:16px;padding:16px;box-shadow:var(--shadow);border:2px dashed #d6c19c}
+.pass-h{font-weight:900;letter-spacing:3px;color:var(--red);font-size:13px}
+.pass-name{font-family:Georgia,serif;font-size:19px;margin:2px 0 10px;line-height:1.2}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+.slot{aspect-ratio:1;border:2px dashed #cdb894;border-radius:50%;display:grid;place-items:center;color:#b9a27c;font-weight:700;font-size:15px}
+.slot.got{border:3px solid var(--red);background:#fbe9e7;transform:rotate(-10deg);font-size:20px}
+.pass-row{display:flex;justify-content:space-between;font-size:15px}
+.bar{height:10px;background:#eadfcd;border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .6s}
+.pass .btn{width:100%}
+.stallc{background:var(--paper);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);border-left:8px solid var(--green);text-align:left;border-top:0;border-right:0;border-bottom:0;color:var(--ink);width:100%}
+.stallc.locked{opacity:.85;cursor:not-allowed}
+.stallc h3{margin:0 0 2px;font-size:19px}
+.stallc p{margin:0;font-size:14px;color:var(--muted)}
+.frieda{display:flex;gap:10px;align-items:flex-start}
+.fav{width:54px;height:54px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:30px;flex:none;border:3px solid #fff}
+.fbub{background:#fff;border-radius:4px 16px 16px 16px;padding:10px 13px;font-size:15px;box-shadow:var(--shadow)}
+
+/* Station */
+.station{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.st-head{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#f6ecdb;border-bottom:5px solid var(--rc);flex-wrap:wrap}
+.st-title{display:flex;gap:10px;align-items:center;flex:1;min-width:220px}
+.st-icon{font-size:36px}
+.st-title h2{margin:0;font-size:24px;line-height:1.1}
+.st-title small{color:var(--muted);font-size:14px}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;background:#e2d6c2;display:grid;place-items:center;font-size:11px;color:#fff;line-height:1}
+.dot.full{background:var(--ok)}.dot.part{background:var(--gold)}.dot.zero{background:#b9a99a}
+.dot.cur{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--rc)}
+.dot.profi{background:#efe3cf;color:#c9a227;font-size:12px}
+.dot.profi.full,.dot.profi.part{background:#f4c542;color:#fff}
+.dot.profi.zero{background:#ddd2c0;color:#fff}
+.stpts{font-size:15px;background:#fff;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.stpts .plus{color:#b8860b;font-weight:700}
+.guide{display:flex;gap:12px;align-items:flex-start;padding:14px 22px 0}
+.gav{width:52px;height:52px;border-radius:50%;background:var(--rc);display:grid;place-items:center;font-size:30px;flex:none;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.bubble{background:#fff;border:2px solid #eadcc5;border-radius:4px 16px 16px 16px;padding:9px 14px;font-size:16px;flex:1}
+.task{padding:14px 22px 4px}
+.tbox{background:#fff;border:2px solid #efe3cf;border-radius:14px;padding:18px 20px}
+.tbox.profi{border-color:#e9c46a;background:#fffdf5}
+.profi-badge{display:inline-block;background:#f4c542;color:#5a4300;font-weight:800;border-radius:999px;padding:3px 12px;font-size:14px;margin-bottom:10px}
+.profi-ask p{margin:0 0 6px}
+.q{font-size:18px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:15px}
+.opts{display:grid;gap:10px}
+.opts.cols{grid-template-columns:1fr 1fr}
+.opt{text-align:left;padding:12px 16px;border-radius:12px;border:2px solid #e4d7c3;background:#fffbf2;font-size:16px;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--rc);background:#fff}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg);font-weight:600}
+.opt.wrong{border-color:var(--bad);background:var(--badbg);text-decoration:line-through;opacity:.85}
+.opts.mono .opt{font-family:Consolas,"Courier New",monospace;font-size:19px;letter-spacing:1px}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:16px}
+.fb.show{display:block}
+.fb.ok{background:var(--okbg);border-left:6px solid var(--ok)}
+.fb.retry{background:var(--warnbg);border-left:6px solid var(--warn)}
+.fb.fail{background:var(--badbg);border-left:6px solid var(--bad)}
+.fb.info{background:#eef3f8;border-left:6px solid #6b8bab}
+.expl{margin-top:6px;color:#4a3a2c}
+.ptag{display:inline-block;background:var(--ok);color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700;margin-left:6px;vertical-align:1px}
+.checkrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.inp{font:inherit;font-size:18px;padding:10px 14px;border:2px solid #d9cbb5;border-radius:12px;min-width:230px;background:#fffbf2;color:var(--ink)}
+.inp:focus{outline:none;border-color:var(--rc);background:#fff}
+.inp.mono{font-family:Consolas,"Courier New",monospace;letter-spacing:2px;text-transform:uppercase}
+.st-foot{padding:10px 22px 20px;display:flex;justify-content:flex-end;min-height:20px}
+.duo{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.btn.choice{min-width:210px;font-size:18px;padding:12px 20px}
+.btn.choice.ok{background:#e3f4ea;color:#1d6b43;border:2px solid #9fd3b5}
+.btn.choice.no{background:#fbe9e7;color:#a5281d;border:2px solid #f0b2aa}
+.btn.choice.picked{box-shadow:0 0 0 3px var(--ink);opacity:1}
+
+/* Mail */
+.mail{border:1px solid #d5dde5;border-radius:12px;overflow:hidden;background:#fff;font-family:"Segoe UI",Arial,sans-serif;max-width:700px;margin:0 auto}
+.mailbar{background:#eef3f8;padding:7px 14px;font-size:14px;color:#4c5d70;border-bottom:1px solid #d5dde5}
+.mailhead{padding:9px 14px;border-bottom:1px solid #eef2f5;font-size:15px}
+.mailhead div{margin:3px 0}
+.mailhead .lab{display:inline-block;width:68px;color:#7a8a9b}
+.mailbody{padding:10px 16px;font-size:16px}
+.mailbody p{margin:7px 0}
+.seg{cursor:pointer;border-radius:4px;padding:1px 3px;transition:background .15s}
+.seg:hover{background:#fff3c4}
+.seg.link{color:#1a5fb4;text-decoration:underline}
+.seg.hit{background:#ffd6d1;outline:2px solid #e53935}
+.seg.miss{background:#eceff1;color:#90a4ae}
+.seg.rev{outline:2px dashed #e53935}
+.counter{font-weight:700;margin:12px 0 4px}
+.found{margin:4px 0 0;padding-left:24px}
+.found li{margin:3px 0}
+.found li.missed{color:#8a5a4a}
+
+/* Lichterkette */
+.lampsvg{width:100%;max-width:520px;display:block;margin:0 auto;height:auto}
+.lampsvg .click{cursor:pointer}
+.lampsvg .click:focus{outline:none}
+.lampsvg .click:focus .glass{stroke:#333}
+.bitcode{text-align:center;font-family:Consolas,monospace;font-size:20px;margin-top:4px;letter-spacing:2px}
+.bignum{font-size:28px;color:var(--rc)}
+.wordlamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px;margin:6px 0}
+.wl-row{display:flex;align-items:center;gap:6px;background:#fdf7ea;border-radius:10px;padding:2px 6px}
+.wl-n{font-weight:800;color:var(--rc);width:24px}
+.wl-row .lampsvg{max-width:230px}
+.abcdet{margin:8px 0}
+.abcdet summary{cursor:pointer;color:var(--rc);font-weight:600}
+.abctab{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-top:6px;font-size:14px;font-family:Consolas,monospace}
+.abctab span{background:#f6ecdb;border-radius:6px;padding:3px 0;text-align:center}
+
+/* Pixel */
+.pixwrap{display:flex;gap:12px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.pixcodes{display:grid;grid-template-rows:repeat(8,38px);gap:2px;padding-top:8px}
+.pcode{display:flex;align-items:center;padding:0 10px;background:#f6ecdb;border-radius:6px;font-family:Consolas,"Courier New",monospace;font-size:17px;letter-spacing:1px;white-space:pre}
+.pixgrid{--icing:#fffaf0;display:grid;grid-template-columns:repeat(8,38px);grid-template-rows:repeat(8,38px);gap:2px;padding:8px;
+  background:#8a5a34;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.px{background:#c58a4f;border-radius:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);cursor:pointer}
+.px.on{background:#fffaf0;box-shadow:inset 0 -3px 0 #e2d4c0}
+.pixgrid.done .px.on{background:var(--icing);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.px.fix{outline:3px solid #e53935;outline-offset:-3px}
+.pixgrid.locked .px{cursor:default}
+.mini{display:inline-grid;grid-template-columns:22px repeat(5,30px);gap:3px;align-items:center;margin:4px 0 14px;background:#f6ecdb;padding:10px 14px 10px 8px;border-radius:12px}
+.mini .mc{width:30px;height:30px;border-radius:5px;background:#e3d4bd}
+.mini .mc.on{background:#d64545}
+.mini .mc.hlr{box-shadow:0 0 0 3px var(--gold)}
+.mini .arrow{color:var(--red);font-weight:900;visibility:hidden;text-align:center}
+.mini .arrow.v{visibility:visible}
+
+/* Caesar */
+.scroll{font-family:Consolas,"Courier New",monospace;font-size:27px;letter-spacing:5px;background:#fbf1dc;border:2px dashed #c9a46a;padding:8px 18px;border-radius:10px;display:inline-block;margin:0 0 8px;color:#5b3b1a}
+.caesar{display:grid;grid-template-columns:270px 1fr;gap:18px;align-items:center;margin:6px 0}
+.wheel{width:260px;height:260px;display:block;margin:0 auto}
+.wl{font-family:Consolas,"Courier New",monospace;font-weight:700}
+.wl.out{font-size:17px;fill:#3b2a1d}
+.wl.in{font-size:14.5px;fill:#c0392b}
+.inner{transform-origin:150px 150px;transition:transform .35s ease}
+.wk-label{font-size:13px;fill:#7a6656}
+.wk-num{font-size:34px;font-weight:800;fill:#7d3c98}
+.wctrl{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+.strip{font-family:Consolas,"Courier New",monospace;font-size:15px;border:1px solid #eadcc5;border-radius:8px;overflow:hidden}
+.srow{display:grid;grid-template-columns:86px repeat(26,1fr);text-align:center}
+.srow span{padding:5px 0;border-right:1px solid #f1e6d4}
+.srow .slab{text-align:left;padding-left:8px;font-size:12px;font-family:"Segoe UI",Arial,sans-serif;font-weight:700;color:var(--muted)}
+.srow.red span{color:#c0392b;font-weight:700;background:#fdeeee}
+.srow.red .slab{color:#c0392b}
+.ctip{font-size:15px;color:var(--muted);margin-top:8px}
+
+/* Social Post */
+.post{max-width:560px;margin:0 auto 6px;background:#fff;border:1px solid #e1e8ed;border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.08);font-family:"Segoe UI",Arial,sans-serif}
+.phead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.pav{width:44px;height:44px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.pname{font-weight:700}
+.pmeta{color:#68788a;font-size:13px}
+.ptext{font-size:17px;margin:4px 0 10px}
+.pfoot{display:flex;gap:22px;color:#68788a;font-size:14px;border-top:1px solid #eef2f5;padding-top:8px}
+
+/* KI-Bild */
+.aiwrap{max-width:640px;margin:0 auto}
+.aiimg{width:100%;height:auto;border-radius:12px;border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.18);display:block;cursor:crosshair}
+.aiimg .hs{fill:transparent}
+.aicap{text-align:center;font-size:14px;color:var(--muted);margin-top:4px}
+
+/* Karten-Stapel */
+.deck{position:relative;width:min(480px,100%);height:190px;margin:2px auto 8px}
+.fcard,.dghost{position:absolute;inset:0;border-radius:18px;background:#fff;border:2px solid #e9dcc5;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.dghost.g1{transform:translateY(8px) scale(.97);opacity:.75}
+.dghost.g2{transform:translateY(16px) scale(.94);opacity:.5}
+.fcard{display:flex;gap:16px;align-items:center;padding:18px 22px;transition:transform .45s ease,opacity .45s ease}
+.femoji{font-size:52px;flex:none}
+.ftext{font-size:18px}
+.fcard.fly-l{transform:translateX(-130%) rotate(-18deg);opacity:0}
+.fcard.fly-r{transform:translateX(130%) rotate(18deg);opacity:0}
+.fres{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:28px;letter-spacing:2px;border-radius:18px;border:5px solid;background:#fffbf2;transform:rotate(-3deg);animation:pop .35s ease}
+.fres.yes{color:var(--ok);border-color:var(--ok)}.fres.no{color:var(--bad);border-color:var(--bad)}
+@keyframes pop{0%{transform:scale(.6) rotate(-3deg);opacity:0}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+
+/* Rentier-Navi */
+.navi{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.ngrid{--nc:54px;position:relative;display:grid;background:#f7fbfd;border-radius:12px;overflow:hidden;border:3px solid #cfe2ea;flex:none}
+.ncell{width:var(--nc);height:var(--nc);box-shadow:inset 0 0 0 1px #d3e4ec;display:grid;place-items:center;font-size:30px;background:#f7fbfd}
+.ncell>*{grid-area:1/1}
+.ncell.stall{background:#fdf0d5}
+.ncell.pick{cursor:pointer}.ncell.pick:hover{background:#fff6cc}
+.ncell.sel{background:#ffe08a;box-shadow:inset 0 0 0 3px var(--gold)}
+.ncell.goal{background:#c8f0d6;box-shadow:inset 0 0 0 3px var(--ok)}
+.gift{transition:opacity .3s,transform .3s}
+.gift.got{opacity:.12;transform:scale(.6)}
+.deer{position:absolute;left:0;top:0;width:var(--nc);height:var(--nc);display:grid;place-items:center;transition:transform .3s ease;pointer-events:none;z-index:2}
+.dem{font-size:32px;grid-area:1/1}
+.dem.crash{animation:shake .4s}
+.darr{grid-area:1/1;align-self:start;justify-self:end;margin:2px 2px 0 0;font-size:11px;color:#fff;background:var(--red);border-radius:50%;width:18px;height:18px;display:grid;place-items:center;transition:transform .25s}
+.palette{display:flex;flex-direction:column;gap:8px;width:210px}
+.pblk{border:0;border-radius:10px;padding:9px 12px;color:#fff;font-weight:700;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.pblk:disabled{opacity:.4;cursor:not-allowed}
+.pblk.move,.blk.move{background:#4c97ff}.pblk.turn,.blk.turn{background:#9966ff}.pblk.loop,.blk.loop{background:#ffab19}
+.progcol{flex:1;min-width:240px}
+.prog{min-height:190px;background:#f3f6f9;border:2px dashed #c5d3df;border-radius:12px;padding:8px 10px}
+.prog.static{min-height:0;border-style:solid;background:#f7f9fb}
+.pempty{color:#8a9aab;font-size:15px;padding:8px}
+.blk{color:#fff;font-weight:700;border-radius:8px;padding:6px 10px;margin:5px 0;display:flex;align-items:center;gap:8px;font-size:15px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.blk .x{margin-left:auto;background:rgba(0,0,0,.22);border:0;color:#fff;border-radius:6px;width:24px;height:24px;line-height:1;padding:0;font-size:13px}
+.blk.loop{flex-direction:column;align-items:stretch;cursor:pointer}
+.prog.static .blk.loop{cursor:default}
+.lhead{display:flex;align-items:center;gap:6px}
+.lhead select{font:inherit;font-size:14px;border-radius:6px;border:0;padding:1px 4px}
+.rbody{background:rgba(255,255,255,.28);border-radius:6px;padding:3px 6px 3px 14px;min-height:34px;margin-top:4px}
+.blk.loop.active{box-shadow:0 0 0 3px #fff,0 0 0 6px #ffab19}
+.rhint{font-size:13px;font-weight:600;padding:5px 2px;color:#5a3d00}
+.pinfo{font-size:14px;color:var(--muted);margin:4px 0}
+
+/* Abschluss einer Abteilung */
+.donebox{display:flex;gap:34px;align-items:center;justify-content:center;padding:14px;flex-wrap:wrap}
+.bigstamp{width:220px;height:220px;border-radius:50%;border:9px double var(--rc);color:var(--rc);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;transform:rotate(-12deg);background:#fffbf2;text-align:center}
+.bigstamp.anim{animation:stamp .65s cubic-bezier(.2,1.5,.4,1)}
+@keyframes stamp{0%{transform:scale(2.4) rotate(10deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-12deg)}}
+.bs-icon{font-size:54px;line-height:1.1}
+.bs-t{font-weight:900;font-size:23px;letter-spacing:3px}
+.bs-n{font-size:12px;letter-spacing:2px;font-weight:700;max-width:170px}
+.donesum{text-align:center}
+.donesum .big{font-size:30px;font-weight:800;font-family:Georgia,serif}
+.starsline{font-size:36px;color:#e3a83a;letter-spacing:4px}
+
+/* Zeugnis */
+.zwrap{max-width:840px;margin:0 auto}
+.zeugnis{background:#fffdf6;border-radius:6px;padding:38px 48px;box-shadow:var(--shadow);border:14px solid #fffdf6;outline:3px solid var(--gold);outline-offset:-24px}
+.z-top{display:flex;gap:14px;align-items:center;border-bottom:2px solid #ead9b6;padding-bottom:10px}
+.z-logo{font-size:44px}
+.z-org{font-family:Georgia,serif;font-size:22px;font-weight:700;color:var(--green)}
+.z-sub{color:var(--muted);font-size:14px}
+.zeugnis h1{text-align:center;font-size:40px;color:var(--red);margin:18px 0 6px;letter-spacing:1px}
+.z-intro{font-size:17px}
+.z-tab{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:16px}
+.z-tab th{text-align:left;border-bottom:2px solid var(--gold);padding:6px 8px;font-size:14px;color:var(--muted)}
+.z-tab td{padding:6px 8px;border-bottom:1px solid #efe4cf}
+.z-tab .stars{color:#e3a83a;letter-spacing:2px;font-size:18px;white-space:nowrap}
+.bonusrow td{color:var(--muted);font-style:italic}
+.z-result{display:flex;gap:20px;align-items:center;background:#f6ecdb;border-radius:12px;padding:14px 18px}
+.z-pct{font-size:46px;font-weight:900;color:var(--green);font-family:Georgia,serif;min-width:150px;text-align:center}
+.z-txt{font-size:17px}
+.z-extra{font-size:14px;color:var(--muted);margin-top:4px}
+.z-sign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px}
+.sigline{font-size:32px;color:#2c3e75;border-bottom:1px solid #999;padding:0 34px 0;font-family:"Segoe Script","Brush Script MT","Comic Sans MS",cursive}
+.sigcap{font-size:13px;color:var(--muted);margin-top:3px}
+.z-seal{width:124px;height:124px;border-radius:50%;border:5px double var(--red);color:var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);font-size:11px;font-weight:700;letter-spacing:1px;text-align:center}
+.z-seal b{font-size:20px;letter-spacing:2px}
+.z-btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.z-btns .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+.z-note{text-align:center;color:#fff;opacity:.9;font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);background:var(--green);color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;box-shadow:var(--shadow);opacity:0;transition:.35s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:920px){
+  .hub{grid-template-columns:1fr}
+  .rooms{grid-template-columns:repeat(2,1fr)}
+  .caesar{grid-template-columns:1fr}
+  .opts.cols{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  #snow{display:none}
+  *{animation:none!important;transition:none!important}
+}
+@media print{
+  body{background:#fff}
+  .top,#snow,.noprint,.toast{display:none!important}
+  #app{padding:0;max-width:none}
+  .zeugnis{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand"><span>🎄</span><span class="serif">Weihnachtswerkstatt</span><small>Praktikum · Informatik &amp; Medienbildung</small></div>
+  <div class="topr"><span id="topname"></span><span id="toppts" class="pill"></span><span id="topprev"></span></div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   Hilfsfunktionen
+   ========================================================= */
+const app = document.getElementById('app');
+const $ = (s, el) => (el || document).querySelector(s);
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if(attrs){ for(const k in attrs){ const v = attrs[k];
+    if(v == null || v === false) continue;
+    if(k === 'class') el.className = v;
+    else if(k === 'html') el.innerHTML = v;
+    else if(k === 'style') el.style.cssText = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  } }
+  for(const kid of kids.flat()){ if(kid == null || kid === false) continue; el.append(kid.nodeType ? kid : document.createTextNode(String(kid))); }
+  return el;
+}
+function svgEl(str){ const d = document.createElement('div'); d.innerHTML = str.trim(); return d.firstElementChild; }
+function r05(x){ return Math.round(x * 2) / 2; }
+function fmt(n){ n = r05(n); return (n % 1) ? n.toFixed(1).replace('.', ',') : String(n); }
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(arr, rnd){ rnd = rnd || Math.random; const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pick(arr, rnd){ rnd = rnd || Math.random; return arr[Math.floor(rnd() * arr.length)]; }
+function rint(a, b, rnd){ return a + Math.floor(rnd() * (b - a + 1)); }
+function norm(s){ return String(s).toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').replace(/ß/g,'SS').replace(/[^A-Z0-9]/g,''); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+const OK_WORDS = ['Super!','Richtig!','Klasse!','Stark!','Genau!','Prima!','Spitze!'];
+function okWord(){ return pick(OK_WORDS); }
+function setFb(el, kind, html){ el.className = 'fb show ' + kind; el.innerHTML = html; }
+function ptsTag(p){ return `<span class="ptag">+${fmt(p)} ${p === 1 ? 'Punkt' : 'Punkte'}</span>`; }
+function starStr(p){ return p >= 9 ? '★★★' : p >= 6 ? '★★☆' : p >= 3 ? '★☆☆' : '☆☆☆'; }
+
+/* Schneeflocken */
+(function(){ const s = document.getElementById('snow'); for(let i = 0; i < 40; i++){ const f = document.createElement('i');
+  const size = 2 + Math.random() * 5; f.style.cssText = `--x:${Math.random()*100}vw;--s:${size}px;--o:${.35 + Math.random()*.5};--t:${9 + Math.random()*12}s;--dl:${-Math.random()*20}s;--dx:${(Math.random()*80-40)}px`; s.append(f); } })();
+
+/* =========================================================
+   SCORM 1.2
+   ========================================================= */
+const LMS = (function(){
+  let api = null, on = false, finished = false;
+  function scan(win){
+    let n = 0;
+    try{
+      while(win && !win.API && win.parent && win.parent !== win && n < 12){ n++; win = win.parent; }
+      return (win && win.API) ? win.API : null;
+    }catch(e){ return null; }
+  }
+  function init(){
+    api = scan(window);
+    if(!api){ try{ if(window.opener) api = scan(window.opener); }catch(e){ api = null; } }
+    if(api){ try{ const r = api.LMSInitialize(''); on = (r === true || r === 'true'); }catch(e){ on = false; } }
+    return on;
+  }
+  function get(k){ if(!on) return ''; try{ const v = api.LMSGetValue(k); return v == null ? '' : String(v); }catch(e){ return ''; } }
+  function set(k, v){ if(!on || finished) return false; try{ return String(api.LMSSetValue(k, String(v))) === 'true'; }catch(e){ return false; } }
+  function commit(){ if(!on || finished) return; try{ api.LMSCommit(''); }catch(e){} }
+  function finish(){ if(!on || finished) return; try{ api.LMSFinish(''); }catch(e){} finished = true; }
+  return { init, get, set, commit, finish, get active(){ return on; } };
+})();
+
+const STORE_KEY = 'ww-imb7-weihnachtswerkstatt-v1';
+let state = null;
+const T0 = Date.now();
+
+function loadState(){
+  let raw = '';
+  if(LMS.active) raw = LMS.get('cmi.suspend_data');
+  else { try{ raw = localStorage.getItem(STORE_KEY) || ''; }catch(e){} }
+  try{ const s = raw ? JSON.parse(raw) : null; if(s && s.v === 1) return s; }catch(e){}
+  return null;
+}
+function saveState(){
+  const raw = JSON.stringify(state);
+  if(LMS.active) LMS.set('cmi.suspend_data', raw);
+  else { try{ localStorage.setItem(STORE_KEY, raw); }catch(e){} }
+}
+function clock(){ const d = new Date(); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2,'0')).join(':'); }
+function span(ms){ const s = Math.floor(ms / 1000); return [Math.floor(s/3600), Math.floor(s%3600/60), s%60].map(x => String(x).padStart(2,'0')).join(':'); }
+
+function writeInteraction(id, type, resp, result, weight){
+  if(!LMS.active) return;
+  let n = parseInt(LMS.get('cmi.interactions._count'), 10);
+  if(isNaN(n)) n = state.ic || 0;
+  const p = 'cmi.interactions.' + n + '.';
+  LMS.set(p + 'id', id);
+  LMS.set(p + 'type', type);
+  LMS.set(p + 'time', clock());
+  if(weight != null) LMS.set(p + 'weighting', String(weight));
+  LMS.set(p + 'student_response', String(resp).slice(0, 250));
+  LMS.set(p + 'result', String(result));
+  state.ic = n + 1;
+}
+
+function report(){
+  const T = totals();
+  saveState();
+  if(LMS.active){
+    LMS.set('cmi.core.score.min', '0');
+    LMS.set('cmi.core.score.max', '100');
+    LMS.set('cmi.core.score.raw', String(T.pct));
+    LMS.set('cmi.core.lesson_status', T.allDone ? 'completed' : 'incomplete');
+    LMS.commit();
+  }
+  updateTop();
+}
+
+let shutDown = false;
+function shutdown(){
+  if(shutDown) return; shutDown = true;
+  if(!LMS.active) return;
+  saveState();
+  LMS.set('cmi.core.session_time', span(Date.now() - T0));
+  LMS.set('cmi.core.exit', 'suspend');
+  LMS.commit();
+  LMS.finish();
+}
+window.addEventListener('pagehide', shutdown);
+window.addEventListener('beforeunload', shutdown);
+
+let cachedName = null;
+function lmsName(){
+  if(cachedName !== null) return cachedName;
+  let raw = LMS.active ? LMS.get('cmi.core.student_name').trim() : '';
+  if(raw.indexOf(',') > -1){ const p = raw.split(','); raw = (p.slice(1).join(' ').trim() + ' ' + p[0].trim()).trim(); }
+  cachedName = raw;
+  return raw;
+}
+function displayName(){ return lmsName() || state.name || 'Praktikant/in'; }
+
+/* =========================================================
+   Aufgaben-Bausteine
+   ========================================================= */
+function attempts(sched){ let n = 0; return { test(ok){ if(ok) return { state:'ok', pts: sched[n] }; n++; if(n < sched.length) return { state:'retry', left: sched.length - n }; return { state:'fail' }; } }; }
+
+function checkRow(box, ctx, o){
+  const sched = o.schedule || [o.pts, r05(o.pts / 2)];
+  const A = attempts(sched);
+  const fb = h('div', { class:'fb', 'aria-live':'polite' });
+  const btn = h('button', { class:'btn primary', type:'button' }, o.label || 'Prüfen ✓');
+  box.append(h('div', { class:'checkrow' }, o.before || null, btn), fb);
+  let over = false;
+  function go(){
+    if(over) return;
+    if(o.valid && !o.valid()){ setFb(fb, 'info', o.invalidMsg || 'Gib zuerst eine Antwort ein.'); return; }
+    const res = A.test(!!o.check());
+    const ex = o.expl ? `<div class="expl">${typeof o.expl === 'function' ? o.expl() : o.expl}</div>` : '';
+    if(res.state === 'ok'){
+      over = true; btn.disabled = true; if(o.lock) o.lock();
+      setFb(fb, 'ok', `<b>${okWord()}</b> ${o.okMsg ? o.okMsg() : ''}${ptsTag(res.pts)}${ex}`);
+      if(o.onOk) o.onOk(); ctx.done(res.pts);
+    } else if(res.state === 'retry'){
+      setFb(fb, 'retry', `<b>Leider nicht.</b> ${o.retryMsg ? o.retryMsg() : ''} Du hast noch ${res.left === 1 ? 'einen Versuch' : res.left + ' Versuche'}.`);
+      if(o.onRetry) o.onRetry();
+    } else {
+      over = true; btn.disabled = true; if(o.lock) o.lock(); if(o.onFail) o.onFail();
+      setFb(fb, 'fail', `<b>Leider nicht.</b> ${o.solution ? o.solution() : ''}${ex}`);
+      ctx.done(0);
+    }
+  }
+  btn.addEventListener('click', go);
+  return { go, btn, fb };
+}
+
+function choice(o){ return { pts:o.pts, profi:!!o.profi, render(box, ctx){
+  box.append(h('div', { class:'q', html: typeof o.q === 'function' ? o.q(ctx) : o.q }));
+  if(o.pre) box.append(o.pre(ctx));
+  const sched = o.single ? [o.pts] : [o.pts, r05(o.pts / 2)];
+  const A = attempts(sched);
+  const list = h('div', { class:'opts' + (o.mono ? ' mono' : '') + (o.cols ? ' cols' : '') });
+  const fb = h('div', { class:'fb', 'aria-live':'polite' });
+  const raw = typeof o.opts === 'function' ? o.opts(ctx) : o.opts;
+  const opts = shuffle(raw.map(([t, ok]) => ({ t, ok })));
+  const btns = opts.map(op => { const b = h('button', { class:'opt', type:'button' }, op.t); b.addEventListener('click', () => choose(op, b)); list.append(b); return b; });
+  box.append(list, fb);
+  const ex = o.expl ? `<div class="expl">${o.expl}</div>` : '';
+  function lockAll(){ btns.forEach(b => b.disabled = true); }
+  function choose(op, b){
+    const res = A.test(!!op.ok);
+    if(res.state === 'ok'){ b.classList.add('right'); lockAll(); setFb(fb, 'ok', `<b>${okWord()}</b>${ptsTag(res.pts)}${ex}`); ctx.done(res.pts); }
+    else if(res.state === 'retry'){ b.classList.add('wrong'); b.disabled = true; setFb(fb, 'retry', `<b>Leider nicht.</b> Du hast noch einen Versuch.${o.hint ? ' <i>Tipp: ' + o.hint + '</i>' : ''}`); }
+    else { b.classList.add('wrong'); btns.forEach((bb, i) => { if(opts[i].ok) bb.classList.add('right'); }); lockAll(); setFb(fb, 'fail', `<b>Leider nicht.</b> Die richtige Antwort ist grün markiert.${ex}`); ctx.done(0); }
+  }
+}}; }
+
+function inputTask(o){ return { pts:o.pts, profi:!!o.profi, render(box, ctx){
+  box.append(h('div', { class:'q', html: typeof o.q === 'function' ? o.q(ctx) : o.q }));
+  if(o.pre) box.append(o.pre(ctx));
+  const inp = h('input', { class:'inp' + (o.mono ? ' mono' : ''), type:'text', autocomplete:'off', spellcheck:'false', placeholder:o.placeholder || 'Antwort', inputmode: o.numeric ? 'numeric' : null });
+  const cr = checkRow(box, ctx, { pts:o.pts, schedule:o.schedule, before:inp,
+    valid: () => inp.value.trim() !== '',
+    check: () => o.check(inp.value, ctx),
+    lock: () => { inp.disabled = true; },
+    solution: () => o.solution(ctx),
+    retryMsg: o.retryMsg ? () => o.retryMsg(ctx) : null,
+    expl: o.expl || null });
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); cr.go(); } });
+}}; }
+
+/* ---------- Station 1: Phishing-Mail ---------- */
+function phishTask(){ return { pts:3, render(box, ctx){
+  box.append(h('div', { class:'q', html:'Diese E-Mail ist gerade in der Poststelle angekommen. Es ist eine <b>Betrüger-Mail (Phishing)</b>! <b>Finde die 5 Warnzeichen</b> und klicke sie an. <span class="muted">Vorsicht: Falsche Klicks kosten Punkte.</span>' }));
+  const bad = {
+    from:'Komische Absender-Adresse: „nordpo<b>I</b>“ mit großem i statt l, Tippfehler „werkstat“ und die Endung „.ru“.',
+    subj:'Zeitdruck und Drohung („DRINGEND!!!“, „GELÖSCHT“): Du sollst handeln, ohne nachzudenken.',
+    greet:'Unpersönliche Anrede „Sehr geehrter Kunde“ – dein echtes Team kennt deinen Namen.',
+    pw:'Hier wird nach dem Passwort gefragt. Echte Firmen und Schulen fragen <b>nie</b> per Mail nach deinem Passwort.',
+    link:'Der Link führt auf eine fremde Seite („…sicher-login-jetzt.ru“) statt zur echten Werkstatt.'
+  };
+  const mail = h('div', { class:'mail', html:`
+    <div class="mailbar">📧 Posteingang · Werkstatt-Mail</div>
+    <div class="mailhead">
+      <div><span class="lab">Von:</span> <span class="seg" data-s="from">Weihnachtsmann-Support &lt;support@nordpoI-werkstat.ru&gt;</span></div>
+      <div><span class="lab">An:</span> <span class="seg" data-s="to">praktikum@nordpol-werkstatt.np</span></div>
+      <div><span class="lab">Datum:</span> <span class="seg" data-s="date">20.12.2026, 08:15 Uhr</span></div>
+      <div><span class="lab">Betreff:</span> <b><span class="seg" data-s="subj">DRINGEND!!! Ihr Konto wird in 24 Stunden GELÖSCHT</span></b></div>
+    </div>
+    <div class="mailbody">
+      <p><span class="seg" data-s="greet">Sehr geehrter Kunde,</span></p>
+      <p><span class="seg" data-s="act">wir haben ungewöhnliche Aktivitäten in Ihrem Werkstatt-Konto festgestellt.</span></p>
+      <p><span class="seg" data-s="pw">Bitte bestätigen Sie sofort Ihr Passwort und Ihre Adresse über diesen Link:</span></p>
+      <p><span class="seg link" data-s="link">www.nordpol-werkstatt.sicher-login-jetzt.ru</span></p>
+      <p><span class="seg" data-s="bye">Mit freundlichen Grüßen<br>Ihr Weihnachtsmann-Team</span></p>
+    </div>` });
+  box.append(mail);
+  const counter = h('div', { class:'counter' }), list = h('ol', { class:'found' }), fb = h('div', { class:'fb', 'aria-live':'polite' });
+  const give = h('button', { class:'btn ghost', type:'button' }, 'Ich finde keine mehr');
+  box.append(counter, list, h('div', { class:'checkrow' }, give), fb);
+  let found = 0, wrong = 0, over = false; const seen = new Set();
+  const upd = () => { counter.textContent = `Gefunden: ${found} von 5 Warnzeichen` + (wrong ? ` · falsche Klicks: ${wrong}` : ''); };
+  upd();
+  mail.addEventListener('click', e => {
+    const s = e.target.closest('.seg'); if(!s || over) return;
+    const id = s.dataset.s; if(seen.has(id)) return; seen.add(id);
+    if(bad[id]){ found++; s.classList.add('hit'); list.append(h('li', { html: bad[id] })); fb.className = 'fb'; if(found === 5) end(); }
+    else { wrong++; s.classList.add('miss'); setFb(fb, 'info', 'Das ist unauffällig – kein Warnzeichen. (−0,5 Punkte)'); }
+    upd();
+  });
+  give.addEventListener('click', end);
+  function end(){
+    if(over) return; over = true; give.disabled = true;
+    mail.querySelectorAll('.seg').forEach(s => { const id = s.dataset.s; if(bad[id] && !s.classList.contains('hit')){ s.classList.add('rev'); list.append(h('li', { class:'missed', html:'<i>Nicht gefunden:</i> ' + bad[id] })); } });
+    const p = r05(Math.max(0, found * 0.6 - wrong * 0.5));
+    setFb(fb, (found === 5 && !wrong) ? 'ok' : (p > 0 ? 'retry' : 'fail'),
+      `<b>${found === 5 ? 'Alle Warnzeichen gefunden!' : 'Du hast ' + found + ' von 5 Warnzeichen gefunden.'}</b>${p > 0 ? ptsTag(p) : ''}` +
+      (found < 5 ? '<div class="expl">Gestrichelt markiert sind die Warnzeichen, die du nicht gefunden hast.</div>' : ''));
+    ctx.done(p);
+  }
+}}; }
+
+/* ---------- Station 2: Lichterkette ---------- */
+let SVGN = 0;
+const LV = [16, 8, 4, 2, 1], LC = ['#ff5a4e','#ffd23f','#3ddc84','#4fb3ff','#ff9f43'];
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function toBits(n){ return LV.map(v => (n & v) ? 1 : 0); }
+function bitsNum(b){ return b.reduce((a, x, i) => a + x * LV[i], 0); }
+function lamps(bits, onToggle){
+  const id = 'glow' + (++SVGN);
+  let s = `<svg class="lampsvg" viewBox="0 0 480 168" role="img" aria-label="Lichterkette"><defs><filter id="${id}" x="-80%" y="-60%" width="260%" height="220%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  s += `<path d="M0 16 ${[0,1,2,3,4].map(i => `Q ${48 + 96*i} 50 ${96*(i+1)} 16`).join(' ')}" fill="none" stroke="#2c4a3b" stroke-width="3"/>`;
+  bits.forEach((b, i) => { const cx = 48 + 96 * i;
+    s += `<g class="bulb${onToggle ? ' click' : ''}" data-i="${i}" ${onToggle ? 'tabindex="0" role="button" aria-label="Lampe ' + LV[i] + '"' : ''}>
+      <rect x="${cx-9}" y="30" width="18" height="17" rx="3" fill="#2c4a3b"/>
+      <path class="glass" d="M${cx-10} 47 C${cx-24} 68 ${cx-21} 93 ${cx} 112 C${cx+21} 93 ${cx+24} 68 ${cx+10} 47 Z"/>
+      <ellipse class="shine" cx="${cx-6}" cy="66" rx="3.5" ry="8" fill="#ffffff"/>
+      <rect x="${cx-22}" y="124" width="44" height="30" rx="8" fill="#fffbf2" stroke="#e3a83a" stroke-width="2"/>
+      <text x="${cx}" y="145" text-anchor="middle" font-size="18" font-weight="700" fill="#3b2a1d" font-family="Segoe UI, Arial, sans-serif">${LV[i]}</text>
+    </g>`; });
+  s += '</svg>';
+  const el = svgEl(s);
+  el.setBits = function(bb){ el.querySelectorAll('.bulb').forEach((g, i) => { const on = !!bb[i]; const gl = g.querySelector('.glass');
+    gl.setAttribute('fill', on ? LC[i] : '#d9dee2'); gl.setAttribute('stroke', on ? '#ffffffaa' : '#aab3ba'); gl.setAttribute('stroke-width', '2');
+    if(on) gl.setAttribute('filter', `url(#${id})`); else gl.removeAttribute('filter');
+    g.querySelector('.shine').setAttribute('opacity', on ? .55 : .3); }); };
+  el.setBits(bits);
+  if(onToggle){ el.querySelectorAll('.bulb').forEach(g => { const f = () => onToggle(+g.dataset.i);
+    g.addEventListener('click', f); g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); f(); } }); }); }
+  return el;
+}
+function bitsExplain(n){ const b = toBits(n); return LV.filter((v, i) => b[i]).join(' + ') + ' = ' + n; }
+function lampReadTask(key, nr){ return { pts:2.5, render(box, ctx){
+  const n = ctx.vars[key];
+  box.append(h('div', { class:'q', html:`Lichterkette ${nr}: <b>Welche Zahl zeigt sie an?</b> <span class="muted">Zähle die Werte der leuchtenden Lampen zusammen.</span>` }));
+  box.append(lamps(toBits(n)));
+  const inp = h('input', { class:'inp', type:'text', inputmode:'numeric', autocomplete:'off', placeholder:'Zahl' });
+  const cr = checkRow(box, ctx, { pts:2.5, before:inp, valid: () => inp.value.trim() !== '', check: () => parseInt(inp.value, 10) === n,
+    lock: () => { inp.disabled = true; }, retryMsg: () => 'Schau genau, welche Lampen leuchten.',
+    solution: () => `Die Lichterkette zeigt <b>${n}</b>, denn ${bitsExplain(n)}.`, okMsg: () => `${bitsExplain(n)}.` });
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); cr.go(); } });
+}}; }
+function lampSetTask(key){ return { pts:2.5, render(box, ctx){
+  const n = ctx.vars[key]; let bits = [0,0,0,0,0], locked = false;
+  box.append(h('div', { class:'q', html:`Stelle die Zahl <b class="bignum">${n}</b> ein! <span class="muted">Klicke auf die Lampen, um sie an- oder auszuschalten.</span>` }));
+  const code = h('div', { class:'bitcode' });
+  const L = lamps(bits, i => { if(locked) return; bits[i] = bits[i] ? 0 : 1; L.setBits(bits); upd(); });
+  function upd(){ code.innerHTML = 'Binärcode: <b>' + bits.join(' ') + '</b>'; }
+  upd(); box.append(L, code);
+  checkRow(box, ctx, { pts:2.5, check: () => bitsNum(bits) === n, lock: () => { locked = true; },
+    retryMsg: () => `Deine Lampen ergeben gerade <b>${bitsNum(bits)}</b>.`,
+    onFail: () => { bits = toBits(n); L.setBits(bits); upd(); },
+    solution: () => `So ist es richtig: ${bitsExplain(n)}.`, okMsg: () => `${bitsExplain(n)}.` });
+}}; }
+function lampWordTask(){ return { pts:2, profi:true, render(box, ctx){
+  const w = ctx.vars.word;
+  box.append(h('div', { class:'q', html:'Mit 5 Lampen kann man auch <b>Buchstaben</b> codieren! Jeder Buchstabe hat eine Nummer: A = 1, B = 2, C = 3 … Z = 26. Die Lichterkette blinkt nacheinander diese Muster. <b>Welches Wort ist das?</b>' }));
+  const rows = h('div', { class:'wordlamps' });
+  w.split('').forEach((ch, i) => rows.append(h('div', { class:'wl-row' }, h('span', { class:'wl-n' }, (i + 1) + '.'), lamps(toBits(ABC.indexOf(ch) + 1)))));
+  box.append(rows);
+  const tab = h('div', { class:'abctab' }); ABC.split('').forEach((c, i) => tab.append(h('span', {}, h('b', {}, c), ' ' + (i + 1))));
+  box.append(h('details', { class:'abcdet' }, h('summary', {}, 'Hilfe: Buchstaben-Tabelle anzeigen'), tab));
+  const inp = h('input', { class:'inp mono', type:'text', autocomplete:'off', spellcheck:'false', placeholder:'Wort' });
+  const cr = checkRow(box, ctx, { schedule:[2, 1], before:inp, valid: () => inp.value.trim() !== '', check: () => norm(inp.value) === w,
+    lock: () => { inp.disabled = true; },
+    solution: () => `Das Wort heißt <b>${w}</b>: ` + w.split('').map(ch => `${ch} = ${ABC.indexOf(ch) + 1}`).join(', ') + '.' });
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); cr.go(); } });
+}}; }
+
+/* ---------- Station 3: Pixel-Backstube ---------- */
+const MOTIFS = [
+  { name:'Tannenbaum', col:'#3fae5a', rows:['00011000','00111100','01111110','00111100','01111110','11111111','00011000','00011000'] },
+  { name:'Stern', col:'#f2c230', rows:['00011000','00011000','11111111','01111110','00111100','00111100','01100110','11000011'] },
+  { name:'Glocke', col:'#e9b44c', rows:['00011000','00111100','00111100','01111110','01111110','11111111','00000000','00011000'] }
+];
+const HEART = ['01010','11111','11111','01110','00100'];
+function pixelTask(){ return { pts:5, render(box, ctx){
+  const M = MOTIFS[ctx.vars.motif];
+  box.append(h('div', { class:'q', html:'Das Rezept für ein Lebkuchen-Motiv ist da – aber der Drucker streikt! Male das Motiv von Hand: Bei <b>1</b> kommt Zuckerguss auf das Kästchen, bei <b>0</b> bleibt der Teig frei. <span class="muted">Tipp: Mit gedrückter Maustaste kannst du über mehrere Kästchen malen.</span>' }));
+  const codes = h('div', { class:'pixcodes' }), grid = h('div', { class:'pixgrid' }), cells = [];
+  M.rows.forEach((row, y) => { codes.append(h('div', { class:'pcode' }, row.split('').join(' ')));
+    for(let x = 0; x < 8; x++){ const c = h('div', { class:'px', 'data-i': y * 8 + x }); grid.append(c); cells.push(c); } });
+  box.append(h('div', { class:'pixwrap' }, codes, grid));
+  const on = new Array(64).fill(0); let painting = false, mode = 1, locked = false;
+  const target = M.rows.join('').split('').map(Number);
+  function setCell(i, v){ on[i] = v; cells[i].classList.toggle('on', !!v); }
+  grid.addEventListener('pointerdown', e => { if(locked) return; const c = e.target.closest('.px'); if(!c) return; e.preventDefault();
+    painting = true; const i = +c.dataset.i; mode = on[i] ? 0 : 1; setCell(i, mode); try{ grid.setPointerCapture(e.pointerId); }catch(_){} });
+  grid.addEventListener('pointermove', e => { if(!painting || locked) return; const el = document.elementFromPoint(e.clientX, e.clientY);
+    const c = el && el.closest ? el.closest('.px') : null; if(c && grid.contains(c)) setCell(+c.dataset.i, mode); });
+  const stop = () => { painting = false; };
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev => grid.addEventListener(ev, stop));
+  const wrongCount = () => on.reduce((a, v, i) => a + (v !== target[i] ? 1 : 0), 0);
+  function reveal(){ grid.style.setProperty('--icing', M.col); grid.classList.add('done'); }
+  checkRow(box, ctx, { schedule:[5, 3.5, 2], check: () => wrongCount() === 0,
+    retryMsg: () => { const w = wrongCount(); return `Noch <b>${w}</b> ${w === 1 ? 'Kästchen stimmt' : 'Kästchen stimmen'} nicht. Vergleiche Zeile für Zeile!`; },
+    lock: () => { locked = true; grid.classList.add('locked'); },
+    onOk: reveal,
+    onFail: () => { cells.forEach((c, i) => { if(on[i] !== target[i]) c.classList.add('fix'); }); target.forEach((v, i) => setCell(i, v)); reveal(); },
+    solution: () => `So sieht das richtige Motiv aus: ein Lebkuchen-<b>${M.name}</b>. Rot umrandet sind die Kästchen, die noch falsch waren.`,
+    okMsg: () => `Dein Lebkuchen-<b>${M.name}</b> ist fertig. Lecker!` });
+}}; }
+function miniGrid(rows, hl){
+  const g = h('div', { class:'mini' });
+  rows.forEach((r, y) => { g.append(h('span', { class:'arrow' + (y === hl ? ' v' : '') }, '▶'));
+    r.split('').forEach(c => g.append(h('span', { class:'mc' + (c === '1' ? ' on' : '') + (y === hl ? ' hlr' : '') }))); });
+  return h('div', { style:'text-align:center' }, g);
+}
+
+/* ---------- Station 4: Caesar-Scheibe ---------- */
+function caesar(word, k){ return word.split('').map(ch => { const i = ABC.indexOf(ch); return i < 0 ? ch : ABC[(i + k + 26) % 26]; }).join(''); }
+function caesarTool(){
+  let k = 0; const C = 150, step = 360 / 26;
+  let s = `<svg class="wheel" viewBox="0 0 300 300" role="img" aria-label="Caesar-Scheibe">
+    <circle cx="150" cy="150" r="146" fill="#fffbf2" stroke="#8a5a34" stroke-width="4"/>
+    <rect x="135" y="8" width="30" height="102" rx="15" fill="#e3a83a" opacity=".28"/>
+    <circle cx="150" cy="150" r="104" fill="#fdeeee" fill-opacity=".85" stroke="#8a5a34" stroke-width="2"/>`;
+  for(let i = 0; i < 26; i++){ const a = (i * step - 90) * Math.PI / 180, x = (C + 125 * Math.cos(a)).toFixed(1), y = (C + 125 * Math.sin(a)).toFixed(1);
+    s += `<text x="${x}" y="${y}" class="wl out" text-anchor="middle" dominant-baseline="central" transform="rotate(${(i*step).toFixed(2)} ${x} ${y})">${ABC[i]}</text>`; }
+  s += '<g class="inner">';
+  for(let i = 0; i < 26; i++){ const a = (i * step - 90) * Math.PI / 180, x = (C + 86 * Math.cos(a)).toFixed(1), y = (C + 86 * Math.sin(a)).toFixed(1);
+    s += `<text x="${x}" y="${y}" class="wl in" text-anchor="middle" dominant-baseline="central" transform="rotate(${(i*step).toFixed(2)} ${x} ${y})">${ABC[i]}</text>`; }
+  s += '<circle cx="150" cy="150" r="64" fill="#fffbf2" stroke="#8a5a34" stroke-width="2"/></g>';
+  s += '<path d="M141 0 L159 0 L150 13 Z" fill="#b8312f"/>';
+  s += '<text x="150" y="134" text-anchor="middle" class="wk-label">Schlüssel</text><text x="150" y="172" text-anchor="middle" class="wk-num">0</text></svg>';
+  const wheel = svgEl(s), inner = wheel.querySelector('.inner'), num = wheel.querySelector('.wk-num');
+  const strip = h('div', { class:'strip' });
+  const keyLbl = h('b', {}, '0');
+  const minus = h('button', { class:'btn small', type:'button', 'aria-label':'Schlüssel kleiner' }, '◀'), plus = h('button', { class:'btn small', type:'button', 'aria-label':'Schlüssel größer' }, '▶');
+  function draw(){ inner.style.transform = `rotate(${-k * step}deg)`; num.textContent = k; keyLbl.textContent = k;
+    strip.innerHTML = '<div class="srow"><span class="slab">Klartext</span>' + ABC.split('').map(c => `<span>${c}</span>`).join('') + '</div>' +
+      '<div class="srow red"><span class="slab">Geheimtext</span>' + ABC.split('').map((c, i) => `<span>${ABC[(i + k) % 26]}</span>`).join('') + '</div>'; }
+  minus.addEventListener('click', () => { k = (k + 25) % 26; draw(); });
+  plus.addEventListener('click', () => { k = (k + 1) % 26; draw(); });
+  draw();
+  const right = h('div', {}, h('div', { class:'muted', style:'margin-bottom:6px' }, 'Außen (schwarz): Klartext · Innen (rot): Geheimtext. Dieselbe Zuordnung siehst du auch in der Tabelle:'), strip);
+  const el = h('div', { class:'caesar' }, h('div', {}, wheel, h('div', { class:'wctrl' }, minus, h('span', {}, 'Schlüssel: ', keyLbl), plus)), right);
+  el.right = right;
+  return el;
+}
+function cipherPre(text, tip){ return () => { const tool = caesarTool(); tool.right.append(h('div', { class:'ctip', html:tip })); return h('div', {}, h('div', { class:'scroll' }, text), tool); }; }
+
+/* ---------- Station 5: Redaktion ---------- */
+const POSTS = [
+  { av:'NI', avc:'#c0392b', name:'Nordpol Insider', handle:'@nordpol_insider_99', meta:'12 Follower · seit gestern dabei', text:'🚨🚨 EILMELDUNG!!! Der Weihnachtsmann hört auf!!! ALLE Geschenke werden dieses Jahr GESTRICHEN!!! Sofort teilen, bevor es gelöscht wird!!!', likes:'8.214', shares:'15.902', fake:1,
+    why:'Typische Warnzeichen: GROSSBUCHSTABEN, viele Ausrufezeichen, Druck zum Teilen, keine Quelle – und ein ganz neues Konto mit kaum Followern.' },
+  { av:'NR', avc:'#1f5c46', name:'Nordpol-Rundfunk', handle:'@nordpolrundfunk', meta:'Nachrichten · 19.12.2026, 10:30 Uhr', text:'Rekord in der Poststelle: Über 2 Milliarden Wunschzettel sind in diesem Jahr eingegangen. Das teilte die Leitung der Weihnachtswerkstatt am Freitag mit.', likes:'1.032', shares:'210', fake:0,
+    why:'Bekannter Nachrichtenkanal, Datum, sachliche Sprache – und es steht dabei, woher die Information stammt.' },
+  { av:'LL', avc:'#a0522d', name:'Lebkuchen Lover 🍪', handle:'@lecker_lebkuchen', meta:'Privates Konto', text:'Wissenschaftler haben bewiesen: Wer jeden Tag 10 Lebkuchen isst, wird nie wieder krank!!! Meine Oma macht das so und ist 105 😱 Das sollt ihr nicht wissen!', likes:'3.877', shares:'6.120', fake:1,
+    why:'„Wissenschaftler“ ohne Namen oder Studie, ein Einzelfall als „Beweis“, zu schön um wahr zu sein – und die Behauptung, jemand wolle es verheimlichen.' },
+  { av:'WN', avc:'#2f6f9f', name:'Wetterwarte Nordpol', handle:'@wetterwarte_np', meta:'Wetterdienst · heute, 07:00 Uhr', text:'Vorhersage für Heiligabend: leichter Schneefall, –18 °C, schwacher Wind. Gute Flugbedingungen für die Rentiere.', likes:'645', shares:'88', fake:0,
+    why:'Fachkundige Quelle, aktuelles Datum mit Uhrzeit, sachliche und überprüfbare Angaben.' }
+];
+function postCard(p){
+  return h('div', { class:'post' },
+    h('div', { class:'phead' }, h('div', { class:'pav', style:`background:${p.avc}` }, p.av), h('div', {}, h('div', { class:'pname' }, p.name), h('div', { class:'pmeta' }, p.handle + ' · ' + p.meta))),
+    h('div', { class:'ptext' }, p.text),
+    h('div', { class:'pfoot' }, h('span', {}, '❤ ' + p.likes), h('span', {}, '↻ ' + p.shares), h('span', {}, '💬 Antworten')));
+}
+function postTask(slot){ return { pts:1, render(box, ctx){
+  const p = POSTS[ctx.vars.order[slot]];
+  box.append(h('div', { class:'q', html:`Meldung ${slot + 1} von 4 ist in der Redaktion angekommen. <b>Ist sie glaubwürdig oder eher Fake?</b>` }));
+  box.append(postCard(p));
+  const fb = h('div', { class:'fb', 'aria-live':'polite' });
+  const b1 = h('button', { class:'btn choice ok', type:'button' }, '👍 Glaubwürdig'), b2 = h('button', { class:'btn choice no', type:'button' }, '🚩 Eher Fake');
+  box.append(h('div', { class:'duo' }, b1, b2), fb);
+  function ans(fake){ b1.disabled = b2.disabled = true; (fake ? b2 : b1).classList.add('picked');
+    const ok = (fake === !!p.fake);
+    setFb(fb, ok ? 'ok' : 'fail', `<b>${ok ? okWord() : 'Leider nicht.'}</b> Diese Meldung ist ${p.fake ? '<b>eher Fake</b>' : '<b>glaubwürdig</b>'}.${ok ? ptsTag(1) : ''}<div class="expl">${p.why}</div>`);
+    ctx.done(ok ? 1 : 0); }
+  b1.addEventListener('click', () => ans(false)); b2.addEventListener('click', () => ans(true));
+}}; }
+
+const AI_ERR = {
+  arme:'Der Schneemann hat <b>drei Arme</b>. KI-Bilder haben oft zu viele oder zu wenige Arme, Beine oder Finger.',
+  finger:'Die Hand des Wichtels hat <b>sechs Finger</b> – ein typischer KI-Fehler!',
+  schrift:'<b>Buchstabensalat</b> auf dem Schild („FRHOE WIEHNACTEN“). KI-Bildgeneratoren schreiben oft unleserlich.',
+  schatten:'Der <b>Schatten</b> des Baums fällt zur Sonne hin. Licht und Schatten passen nicht zusammen.'
+};
+const AI_RING = { arme:[306,207,26], finger:[504,166,27], schrift:[228,163,60], schatten:[62,268,54] };
+const AI_OK = { sonne:'Die Sonne', stern:'Der Stern', hut:'Der Hut', fenster:'Das Fenster', tuer:'Die Tür', muetze:'Die Mütze' };
+const AI_SVG = `<svg class="aiimg" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eingesendetes Foto vom Werkstatt-Hof">
+ <defs><linearGradient id="aisky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ed2ef"/><stop offset="1" stop-color="#e9f6fc"/></linearGradient></defs>
+ <rect width="600" height="340" fill="url(#aisky)"/>
+ <g stroke="#ffcf3a" stroke-width="4" stroke-linecap="round"><line x1="70" y1="20" x2="70" y2="9"/><line x1="70" y1="96" x2="70" y2="107"/><line x1="32" y1="58" x2="21" y2="58"/><line x1="108" y1="58" x2="119" y2="58"/><line x1="43" y1="31" x2="36" y2="24"/><line x1="97" y1="31" x2="104" y2="24"/><line x1="43" y1="85" x2="36" y2="92"/><line x1="97" y1="85" x2="104" y2="92"/></g>
+ <circle cx="70" cy="58" r="26" fill="#ffd54a"/>
+ <path d="M0 210 Q110 160 230 205 T470 195 T600 205 V340 H0Z" fill="#d6e6f1"/>
+ <rect y="246" width="600" height="94" fill="#f7fbff"/>
+ <path d="M0 252 Q150 240 300 252 T600 250 V340 H0Z" fill="#ffffff"/>
+ <rect x="505" y="138" width="100" height="110" fill="#b8312f"/>
+ <polygon points="492,142 552,94 612,142" fill="#1f5c46"/>
+ <path d="M494 141 L552 95 L610 141" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+ <rect x="518" y="162" width="32" height="28" fill="#ffd86b" stroke="#5e3b20" stroke-width="3"/>
+ <line x1="534" y1="162" x2="534" y2="190" stroke="#5e3b20" stroke-width="2"/>
+ <rect x="564" y="196" width="28" height="52" fill="#5e3b20"/>
+ <polygon points="112,258 12,268 22,278 134,264" fill="#6f87a0" opacity=".6"/>
+ <rect x="113" y="238" width="18" height="22" fill="#7a4a2a"/>
+ <polygon points="122,158 54,242 190,242" fill="#2f7d4f"/>
+ <polygon points="122,124 64,200 180,200" fill="#358c58"/>
+ <polygon points="122,94 78,160 166,160" fill="#3c9a61"/>
+ <circle cx="100" cy="222" r="6" fill="#e74c3c"/><circle cx="144" cy="212" r="6" fill="#f1c40f"/><circle cx="110" cy="182" r="5" fill="#f1c40f"/><circle cx="138" cy="150" r="5" fill="#e74c3c"/><circle cx="117" cy="138" r="4" fill="#3498db"/><circle cx="152" cy="230" r="5" fill="#3498db"/>
+ <polygon points="122,72 127,85 141,85 130,93 134,106 122,98 110,106 114,93 103,85 117,85" fill="#ffd54a" stroke="#e0a800" stroke-width="1.5"/>
+ <rect x="224" y="182" width="8" height="72" fill="#6b4226"/>
+ <rect x="176" y="140" width="104" height="46" rx="6" fill="#8a5a34" stroke="#5e3b20" stroke-width="3"/>
+ <text x="228" y="159" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#fff">FRHOE</text>
+ <text x="228" y="178" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#fff">WIEHNACTEN</text>
+ <polygon points="364,258 452,266 444,277 348,265" fill="#6f87a0" opacity=".6"/>
+ <g stroke="#6b4226" stroke-width="4" stroke-linecap="round" fill="none">
+  <path d="M333 178 L301 160 M307 163 L303 151 M305 162 L293 161"/>
+  <path d="M371 178 L405 158 M399 161 L402 149 M401 160 L413 161"/>
+  <path d="M325 214 L291 205 M298 207 L292 196 M297 207 L286 213"/>
+ </g>
+ <circle cx="352" cy="226" r="30" fill="#fff" stroke="#c7d6e2" stroke-width="2"/>
+ <circle cx="352" cy="180" r="22" fill="#fff" stroke="#c7d6e2" stroke-width="2"/>
+ <circle cx="352" cy="145" r="16" fill="#fff" stroke="#c7d6e2" stroke-width="2"/>
+ <circle cx="352" cy="172" r="2.6" fill="#333"/><circle cx="352" cy="183" r="2.6" fill="#333"/><circle cx="352" cy="194" r="2.6" fill="#333"/>
+ <circle cx="346" cy="141" r="2.2" fill="#333"/><circle cx="358" cy="141" r="2.2" fill="#333"/>
+ <polygon points="352,146 371,150 352,153" fill="#f08a24"/>
+ <rect x="339" y="114" width="26" height="18" fill="#222"/><rect x="332" y="130" width="40" height="5" rx="2" fill="#222"/><rect x="339" y="126" width="26" height="4" fill="#c0392b"/>
+ <polygon points="464,258 522,264 516,273 452,265" fill="#6f87a0" opacity=".6"/>
+ <line x1="444" y1="206" x2="428" y2="230" stroke="#2f8a4f" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="427" cy="233" r="5.5" fill="#f4caa2"/>
+ <polygon points="430,256 482,256 456,188" fill="#2f8a4f"/>
+ <rect x="440" y="228" width="32" height="7" fill="#5e3b20"/>
+ <line x1="468" y1="206" x2="497" y2="182" stroke="#2f8a4f" stroke-width="8" stroke-linecap="round"/>
+ <g stroke="#f4caa2" stroke-width="4.5" stroke-linecap="round">
+  <line x1="504" y1="172" x2="487.3" y2="169"/><line x1="504" y1="172" x2="491.4" y2="160.6"/><line x1="504" y1="172" x2="499.3" y2="155.7"/>
+  <line x1="504" y1="172" x2="508.7" y2="155.7"/><line x1="504" y1="172" x2="516.6" y2="160.6"/><line x1="504" y1="172" x2="520.7" y2="169"/>
+ </g>
+ <circle cx="504" cy="174" r="8" fill="#f4caa2"/>
+ <circle cx="456" cy="176" r="14" fill="#f4caa2"/>
+ <circle cx="451" cy="174" r="1.8" fill="#333"/><circle cx="461" cy="174" r="1.8" fill="#333"/>
+ <path d="M451 181 Q456 185 461 181" stroke="#a0522d" stroke-width="1.6" fill="none"/>
+ <polygon points="441,168 471,168 470,132" fill="#c0392b"/>
+ <circle cx="470" cy="131" r="5" fill="#fff"/>
+ <rect x="439" y="165" width="34" height="7" rx="3" fill="#fff"/>
+ <g class="marks"></g>
+ <ellipse class="hs" data-k="schatten" cx="64" cy="268" rx="64" ry="18"/>
+ <rect class="hs" data-k="schrift" x="174" y="138" width="108" height="50"/>
+ <rect class="hs" data-k="arme" x="288" y="146" width="48" height="34"/>
+ <rect class="hs" data-k="arme" x="368" y="144" width="50" height="36"/>
+ <rect class="hs" data-k="arme" x="280" y="192" width="48" height="28"/>
+ <circle class="hs" data-k="finger" cx="504" cy="166" r="25"/>
+ <circle class="hs" data-k="sonne" cx="70" cy="58" r="36"/>
+ <circle class="hs" data-k="stern" cx="122" cy="88" r="17"/>
+ <rect class="hs" data-k="hut" x="330" y="110" width="44" height="27"/>
+ <rect class="hs" data-k="fenster" x="515" y="159" width="38" height="34"/>
+ <rect class="hs" data-k="tuer" x="562" y="194" width="32" height="56"/>
+ <polygon class="hs" data-k="muetze" points="437,172 475,172 471,124"/>
+</svg>`;
+function aiImageTask(){ return { pts:4, render(box, ctx){
+  box.append(h('div', { class:'q', html:'Dieses Foto wurde uns geschickt: <i>„Echtes Foto vom Werkstatt-Hof!“</i> Nora vermutet: Das Bild ist <b>KI-generiert</b>. <b>Finde 4 typische KI-Fehler</b> und klicke sie an. <span class="muted">Falsche Klicks kosten Punkte.</span>' }));
+  const im = svgEl(AI_SVG);
+  box.append(h('div', { class:'aiwrap' }, im, h('div', { class:'aicap' }, '📷 eingesendet von @nordpol_fotos')));
+  const counter = h('div', { class:'counter' }), list = h('ol', { class:'found' }), fb = h('div', { class:'fb', 'aria-live':'polite' });
+  const give = h('button', { class:'btn ghost', type:'button' }, 'Ich finde keine mehr');
+  box.append(counter, list, h('div', { class:'checkrow' }, give), fb);
+  const marks = im.querySelector('.marks'); let found = 0, wrong = 0, over = false; const seen = new Set();
+  const upd = () => { counter.textContent = `Gefunden: ${found} von 4 KI-Fehlern` + (wrong ? ` · falsche Klicks: ${wrong}` : ''); };
+  upd();
+  function ring(k, dash){ const [cx, cy, r] = AI_RING[k]; const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r); c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#e53935'); c.setAttribute('stroke-width', '4');
+    if(dash) c.setAttribute('stroke-dasharray', '9 6'); marks.append(c); }
+  im.addEventListener('click', e => {
+    if(over) return;
+    const hs = e.target.closest('.hs');
+    if(!hs){ setFb(fb, 'info', 'Hier ist nichts Auffälliges. Schau dir Hände, Schrift, Schatten und Figuren genau an!'); return; }
+    const k = hs.dataset.k; if(seen.has(k)) return; seen.add(k);
+    if(AI_ERR[k]){ found++; ring(k); list.append(h('li', { html: AI_ERR[k] })); fb.className = 'fb'; if(found === 4) end(); }
+    else { wrong++; setFb(fb, 'info', `${AI_OK[k]} sieht ganz normal aus. (−0,5 Punkte)`); }
+    upd();
+  });
+  give.addEventListener('click', end);
+  function end(){
+    if(over) return; over = true; give.disabled = true;
+    Object.keys(AI_ERR).forEach(k => { if(!seen.has(k)){ ring(k, true); list.append(h('li', { class:'missed', html:'<i>Nicht gefunden:</i> ' + AI_ERR[k] })); } });
+    const p = r05(Math.max(0, found - wrong * 0.5));
+    setFb(fb, (found === 4 && !wrong) ? 'ok' : (p > 0 ? 'retry' : 'fail'),
+      `<b>${found === 4 ? 'Alle KI-Fehler entdeckt!' : 'Du hast ' + found + ' von 4 KI-Fehlern gefunden.'}</b>${p > 0 ? ptsTag(p) : ''}<div class="expl">Achte bei Fotos auf Hände, Schrift, Licht und Schatten – dort machen KI-Bilder oft Fehler.</div>`);
+    ctx.done(p);
+  }
+}}; }
+
+/* ---------- Station 6: Fotostudio ---------- */
+const CARDS = [
+  { e:'📷', ok:0, t:'Auf der Wichtel-Weihnachtsfeier machst du ein lustiges Foto von Wichtel Lotte. Ohne sie zu fragen, postest du es im Werkstatt-Kanal.',
+    why:'<b>Recht am eigenen Bild:</b> Jede und jeder darf selbst bestimmen, ob ein Foto von ihr oder ihm veröffentlicht wird. Also vorher fragen!' },
+  { e:'🎄', ok:1, t:'Du fotografierst den geschmückten Weihnachtsbaum auf dem Marktplatz – ohne Menschen im Bild – und postest dein Foto.',
+    why:'Dein eigenes Foto von einem Ort oder Gegenstand darfst du posten. Du hast es ja selbst gemacht.' },
+  { e:'🎵', ok:0, t:'Du lädst einen bekannten Song aus dem Internet herunter, legst ihn unter dein Werkstatt-Video und stellst das Video auf die Werkstatt-Webseite.',
+    why:'Musik ist durch das <b>Urheberrecht</b> geschützt. Ohne Erlaubnis (Lizenz) darfst du sie nicht veröffentlichen.' },
+  { e:'🖼️', ok:1, t:'Für ein Plakat nutzt du ein Bild mit der Lizenz „CC BY“ und schreibst dazu, wer es gemacht hat.',
+    why:'Bilder mit <b>Creative-Commons-Lizenz</b> darf man nutzen, wenn man die Regeln einhält. Bei CC BY heißt das: Urheberin oder Urheber nennen.' },
+  { e:'😳', ok:0, t:'Ein Wichtel schickt dir ein peinliches Foto von einem anderen Wichtel. Du leitest es an die ganze Gruppe weiter.',
+    why:'Das verletzt das Recht am eigenen Bild – und kann <b>Cybermobbing</b> sein. Nicht weiterleiten, sondern Hilfe holen!' },
+  { e:'🔍', ok:0, t:'Du kopierst ein schönes Bild aus der Bildersuche im Internet und setzt es auf die Werkstatt-Homepage.',
+    why:'Bilder im Internet gehören jemandem. Nur weil man sie findet, darf man sie noch lange nicht verwenden (<b>Urheberrecht</b>).' },
+  { e:'👍', ok:1, t:'Du fragst alle auf dem Gruppenfoto der Wichtel-Weihnachtsfeier. Alle sagen: „Klar, poste es!“ Du stellst es in den Werkstatt-Kanal.',
+    why:'Wenn alle Personen auf dem Foto einverstanden sind, ist das in Ordnung.' }
+];
+function cardTask(slot){ return { pts:2, render(box, ctx){
+  const c = CARDS[ctx.vars.cards[slot]], total = ctx.vars.cards.length;
+  box.append(h('div', { class:'q', html:`Fall ${slot + 1} von ${total}: <b>Erlaubt oder nicht erlaubt?</b> <span class="muted">(Tastatur: ← nicht erlaubt · → erlaubt)</span>` }));
+  const deck = h('div', { class:'deck' });
+  const left = total - slot - 1;
+  if(left >= 2) deck.append(h('div', { class:'dghost g2' }));
+  if(left >= 1) deck.append(h('div', { class:'dghost g1' }));
+  const card = h('div', { class:'fcard' }, h('div', { class:'femoji' }, c.e), h('div', { class:'ftext' }, c.t));
+  deck.append(card);
+  const fb = h('div', { class:'fb', 'aria-live':'polite' });
+  const no = h('button', { class:'btn choice no', type:'button' }, '✘ Nicht erlaubt'), yes = h('button', { class:'btn choice ok', type:'button' }, '✔ Erlaubt');
+  box.append(deck, h('div', { class:'duo' }, no, yes), fb);
+  let answered = false;
+  function key(e){ if(!document.body.contains(card)){ document.removeEventListener('keydown', key); return; }
+    if(e.key === 'ArrowLeft') ans(false); else if(e.key === 'ArrowRight') ans(true); }
+  function ans(v){
+    if(answered) return; answered = true; document.removeEventListener('keydown', key);
+    no.disabled = yes.disabled = true; (v ? yes : no).classList.add('picked');
+    card.classList.add(v ? 'fly-r' : 'fly-l');
+    setTimeout(() => { deck.append(h('div', { class:'fres ' + (c.ok ? 'yes' : 'no') }, c.ok ? '✔ ERLAUBT' : '✘ NICHT ERLAUBT')); }, 380);
+    const ok = (v === !!c.ok);
+    setFb(fb, ok ? 'ok' : 'fail', `<b>${ok ? okWord() : 'Leider nicht.'}</b> Das ist <b>${c.ok ? 'erlaubt' : 'nicht erlaubt'}</b>.${ok ? ptsTag(2) : ''}<div class="expl">${c.why}</div>`);
+    ctx.done(ok ? 2 : 0);
+  }
+  document.addEventListener('keydown', key);
+  no.addEventListener('click', () => ans(false)); yes.addEventListener('click', () => ans(true));
+}}; }
+
+/* ---------- Bonus: Rentier-Navi ---------- */
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+const BL = { f:['⬆ gehe 1 vor', 'move'], l:['↰ drehe nach links', 'turn'], r:['↱ drehe nach rechts', 'turn'] };
+const NAVI_LEVEL = { w:6, h:5, start:{ x:0, y:4, d:1 }, trees:[[2,4],[0,2],[0,3],[3,3],[1,1],[4,2],[5,0],[4,0]], gifts:[[1,3],[3,2]], stall:[3,1] };
+function naviGrid(L, opt){
+  opt = opt || {};
+  const el = h('div', { class:'ngrid', style:`grid-template-columns:repeat(${L.w},var(--nc))` });
+  const cells = [];
+  for(let y = 0; y < L.h; y++) for(let x = 0; x < L.w; x++){
+    const c = h('div', { class:'ncell' });
+    if(L.trees.some(([a, b]) => a === x && b === y)) c.append(h('span', {}, '🌲'));
+    if(L.stall && L.stall[0] === x && L.stall[1] === y){ c.classList.add('stall'); c.append(h('span', {}, '🏠')); }
+    L.gifts.forEach(([a, b], i) => { if(a === x && b === y) c.append(h('span', { class:'gift', 'data-g':i }, '🎁')); });
+    if(opt.onCell){ c.classList.add('pick'); c.addEventListener('click', () => opt.onCell(x, y, c)); }
+    el.append(c); cells.push(c);
+  }
+  const arr = h('span', { class:'darr' }, '▲');
+  const dem = h('span', { class:'dem' }, '🦌');
+  const deer = h('div', { class:'deer' }, dem, arr);
+  el.append(deer);
+  let rot = 0;
+  function place(x, y, d){
+    deer.style.transform = `translate(calc(${x} * var(--nc)), calc(${y} * var(--nc)))`;
+    const target = d * 90; const diff = ((target - rot) % 360 + 540) % 360 - 180; rot += diff;
+    arr.style.transform = `rotate(${rot}deg)`;
+  }
+  place(L.start.x, L.start.y, L.start.d);
+  return { el, place, cells, dem, cell: (x, y) => cells[y * L.w + x],
+    resetGifts(){ el.querySelectorAll('.gift').forEach(g => g.classList.remove('got')); },
+    takeGift(i){ const g = el.querySelector(`.gift[data-g="${i}"]`); if(g) g.classList.add('got'); } };
+}
+function expand(list){ const out = []; for(const it of list){ if(it.t === 'rep'){ for(let i = 0; i < it.n; i++) out.push(...expand(it.body)); } else out.push(it.t); if(out.length > 300) break; } return out; }
+function countBlocks(list){ return list.reduce((a, it) => a + 1 + (it.t === 'rep' ? countBlocks(it.body) : 0), 0); }
+function simulate(L, steps){
+  let x = L.start.x, y = L.start.y, d = L.start.d; const frames = [{ x, y, d, ev:null }]; const got = new Set();
+  for(const s of steps){
+    if(s === 'l') d = (d + 3) % 4;
+    else if(s === 'r') d = (d + 1) % 4;
+    else { x += DX[d]; y += DY[d];
+      if(x < 0 || y < 0 || x >= L.w || y >= L.h){ frames.push({ x, y, d, ev:'out' }); return { frames, end:'out' }; }
+      if(L.trees.some(([a, b]) => a === x && b === y)){ frames.push({ x, y, d, ev:'tree' }); return { frames, end:'tree' }; } }
+    let ev = null; L.gifts.forEach(([a, b], i) => { if(a === x && b === y && !got.has(i)){ got.add(i); ev = 'gift' + i; } });
+    frames.push({ x, y, d, ev });
+  }
+  const atStall = L.stall && x === L.stall[0] && y === L.stall[1];
+  return { frames, end: (atStall && got.size === L.gifts.length) ? 'win' : (atStall ? 'missing' : 'nostall') };
+}
+function animate(G, frames, onEnd, speed){
+  speed = speed || 380; let i = 1;
+  G.place(frames[0].x, frames[0].y, frames[0].d);
+  function crash(){ G.dem.classList.add('crash'); setTimeout(() => { G.dem.classList.remove('crash'); if(onEnd) onEnd(); }, 450); }
+  function step(){
+    if(i >= frames.length){ if(onEnd) onEnd(); return; }
+    const f = frames[i++];
+    if(f.ev === 'out'){ crash(); return; }
+    G.place(f.x, f.y, f.d);
+    if(f.ev === 'tree'){ setTimeout(crash, 300); return; }
+    if(f.ev && f.ev.indexOf('gift') === 0) G.takeGift(+f.ev.slice(4));
+    setTimeout(step, speed);
+  }
+  setTimeout(step, speed);
+}
+function staticBlocks(prog){
+  const w = h('div', { class:'prog static' });
+  (function add(list, parent){ list.forEach(it => {
+    if(it.t === 'rep'){ const body = h('div', { class:'rbody' }); add(it.body, body); parent.append(h('div', { class:'blk loop' }, h('div', { class:'lhead' }, `🔁 wiederhole ${it.n}-mal`), body)); }
+    else parent.append(h('div', { class:'blk ' + BL[it.t][1] }, BL[it.t][0]));
+  }); })(prog, w);
+  return w;
+}
+function traceTask(){ return { pts:2, render(box, ctx){
+  const L = { w:5, h:5, start:{ x:0, y:4, d:0 }, trees:[], gifts:[], stall:null };
+  const P = [{ t:'rep', n:3, body:[{ t:'f' }] }, { t:'r' }, { t:'rep', n:3, body:[{ t:'f' }] }];
+  const TX = 3, TY = 1;
+  let sel = null, over = false;
+  box.append(h('div', { class:'q', html:'Komet startet unten links und schaut nach <b>oben</b> (▲). <b>Auf welchem Feld landet er</b>, wenn er dieses Programm ausführt? Klicke auf das Feld!' }));
+  const G = naviGrid(L, { onCell: (x, y, c) => { if(over) return; G.cells.forEach(cc => cc.classList.remove('sel')); c.classList.add('sel'); sel = [x, y]; } });
+  box.append(h('div', { class:'navi' }, G.el, h('div', { class:'progcol' }, h('div', { class:'pinfo' }, 'Programm:'), staticBlocks(P))));
+  function show(){ G.cell(TX, TY).classList.add('goal'); animate(G, simulate(L, expand(P)).frames); }
+  checkRow(box, ctx, { schedule:[2, 1], valid: () => !!sel, invalidMsg:'Klicke zuerst auf ein Feld.',
+    check: () => sel[0] === TX && sel[1] === TY,
+    retryMsg: () => 'Geh das Programm Schritt für Schritt durch und zähle die Felder mit!',
+    onRetry: () => { G.cells.forEach(cc => cc.classList.remove('sel')); sel = null; },
+    lock: () => { over = true; }, onOk: show, onFail: show,
+    okMsg: () => 'Genau dort landet Komet – schau zu!',
+    solution: () => 'Komet landet auf dem grün markierten Feld. Schau zu, wie er fliegt!' });
+}}; }
+function builderTask(){ return { pts:4, render(box, ctx){
+  const L = NAVI_LEVEL;
+  box.append(h('div', { class:'q', html:'Programmiere Komet! Er soll <b>beide Geschenke 🎁 einsammeln</b> und danach im <b>Stall 🏠</b> landen. Vorsicht vor den Bäumen 🌲! <span class="muted">Klicke auf die Befehle, um dein Programm zu bauen. Dann drücke ▶ Start.</span>' }));
+  const G = naviGrid(L);
+  const prog = []; let active = prog, runs = 0, busy = false, over = false;
+  const progEl = h('div', { class:'prog' }), where = h('div', { class:'pinfo' }), cnt = h('div', { class:'pinfo' });
+  const mk = (label, t, cls) => { const b = h('button', { class:'pblk ' + cls, type:'button' }, label); b.addEventListener('click', () => add(t)); return b; };
+  const bRep = mk('🔁 wiederhole …-mal', 'rep', 'loop');
+  const bOut = h('button', { class:'btn small ghost', type:'button' }, '⤴ zurück ins Hauptprogramm');
+  bOut.addEventListener('click', () => { active = prog; draw(); });
+  const pal = h('div', { class:'palette' }, h('div', { class:'pinfo' }, 'Befehle:'), mk(BL.f[0], 'f', 'move'), mk(BL.l[0], 'l', 'turn'), mk(BL.r[0], 'r', 'turn'), bRep, where, bOut);
+  const run = h('button', { class:'btn primary', type:'button' }, '▶ Start');
+  const rst = h('button', { class:'btn ghost', type:'button' }, '↺ Komet zurücksetzen');
+  const clr = h('button', { class:'btn ghost', type:'button' }, '🗑 Alles löschen');
+  const give = h('button', { class:'btn ghost', type:'button', style:'display:none' }, 'Lösung zeigen');
+  const fb = h('div', { class:'fb', 'aria-live':'polite' });
+  box.append(h('div', { class:'navi' }, G.el, pal, h('div', { class:'progcol' }, h('div', { class:'pinfo' }, 'Dein Programm:'), progEl, cnt)), h('div', { class:'checkrow' }, run, rst, clr, give), fb);
+  function add(t){
+    if(busy || over) return;
+    if(countBlocks(prog) >= 24){ setFb(fb, 'info', 'Maximal 24 Blöcke.'); return; }
+    if(t === 'rep'){ if(active !== prog) return; const it = { t:'rep', n:3, body:[] }; prog.push(it); active = it.body; }
+    else active.push({ t });
+    draw();
+  }
+  function blockEl(it, parent){
+    const x = h('button', { class:'x', type:'button', title:'Entfernen', 'aria-label':'Block entfernen' }, '✕');
+    x.addEventListener('click', e => { e.stopPropagation(); if(busy || over) return; if(it.t === 'rep' && active === it.body) active = prog; parent.splice(parent.indexOf(it), 1); draw(); });
+    if(it.t !== 'rep') return h('div', { class:'blk ' + BL[it.t][1] }, BL[it.t][0], x);
+    const sel = h('select', { 'aria-label':'Anzahl Wiederholungen' }); [2,3,4,5,6].forEach(n => { const o = h('option', { value:n }, String(n)); if(n === it.n) o.selected = true; sel.append(o); });
+    sel.addEventListener('change', () => { it.n = +sel.value; }); sel.addEventListener('click', e => e.stopPropagation());
+    const body = h('div', { class:'rbody' }); it.body.forEach(c => body.append(blockEl(c, it.body)));
+    if(!it.body.length) body.append(h('div', { class:'rhint' }, active === it.body ? '⬅ Klicke jetzt Befehle an – sie landen hier drin.' : 'Leer – klicke hierher, um Befehle einzufügen.'));
+    const b = h('div', { class:'blk loop' + (active === it.body ? ' active' : '') }, h('div', { class:'lhead' }, '🔁 wiederhole ', sel, ' -mal', x), body);
+    b.addEventListener('click', e => { e.stopPropagation(); if(busy || over) return; active = it.body; draw(); });
+    return b;
+  }
+  progEl.addEventListener('click', () => { if(busy || over) return; if(active !== prog){ active = prog; draw(); } });
+  function draw(){
+    progEl.innerHTML = '';
+    if(!prog.length) progEl.append(h('div', { class:'pempty' }, 'Noch leer. Klicke links auf einen Befehl.'));
+    prog.forEach(it => progEl.append(blockEl(it, prog)));
+    const inRep = active !== prog;
+    where.innerHTML = 'Neue Befehle landen im: <b>' + (inRep ? 'Wiederhole-Block' : 'Hauptprogramm') + '</b>';
+    bOut.style.display = inRep ? '' : 'none'; bRep.disabled = inRep;
+    cnt.textContent = 'Blöcke: ' + countBlocks(prog);
+  }
+  draw();
+  rst.addEventListener('click', () => { if(busy) return; G.resetGifts(); G.place(L.start.x, L.start.y, L.start.d); });
+  clr.addEventListener('click', () => { if(busy || over) return; prog.length = 0; active = prog; draw(); });
+  run.addEventListener('click', () => {
+    if(busy || over) return;
+    if(!prog.length){ setFb(fb, 'info', 'Dein Programm ist noch leer.'); return; }
+    runs++; busy = true; run.disabled = true; fb.className = 'fb'; G.resetGifts();
+    const sim = simulate(L, expand(prog));
+    animate(G, sim.frames, () => { busy = false; if(!over) run.disabled = false; evaluate(sim); });
+  });
+  function evaluate(sim){
+    if(sim.end === 'win'){
+      over = true; run.disabled = true; clr.disabled = true; give.style.display = 'none';
+      const base = runs <= 3 ? 4 : (runs <= 6 ? 3 : 2), blocks = countBlocks(prog), pro = blocks <= 5 ? 2 : 0;
+      if(pro) state.f.navi = 1;
+      setFb(fb, 'ok', `<b>Juhu, geschafft!</b> Komet hat beide Geschenke und ist im Stall.${ptsTag(base)}` +
+        (pro ? `<div class="expl">⭐ <b>Profi-Stern!</b> Du hast nur ${blocks} Blöcke gebraucht – das klappt nur mit einer Schleife. <b>+2 Bonuspunkte</b></div>`
+             : '<div class="expl">Profi-Tipp: Mit dem Block „wiederhole“ geht es mit nur 5 Blöcken. Welches Muster wiederholt sich?</div>'));
+      ctx.done(base + pro); return;
+    }
+    const msg = sim.end === 'tree' ? 'Autsch! Komet ist gegen einen Baum geflogen. 🌲' : sim.end === 'out' ? 'Hoppla! Komet ist aus dem Feld geflogen.' : sim.end === 'missing' ? 'Komet ist im Stall – aber es fehlen noch Geschenke!' : 'Komet ist nicht im Stall gelandet.';
+    setFb(fb, 'retry', `<b>${msg}</b> Ändere dein Programm und versuche es noch einmal. <span class="muted">(Versuch ${runs})</span>`);
+    if(runs >= 3) give.style.display = '';
+  }
+  give.addEventListener('click', () => {
+    if(busy || over) return; over = true; run.disabled = true; clr.disabled = true; give.disabled = true;
+    const sol = [{ t:'rep', n:3, body:[{ t:'f' }, { t:'l' }, { t:'f' }, { t:'r' }] }];
+    setFb(fb, 'fail', '<b>Eine mögliche Lösung:</b> Das Muster „vor, links, vor, rechts“ wiederholt sich dreimal – wie eine Treppe. Für deine Mühe gibt es trotzdem 1 Punkt.');
+    fb.append(staticBlocks(sol)); G.resetGifts(); animate(G, simulate(L, expand(sol)).frames); ctx.done(1);
+  });
+}}; }
+
+/* =========================================================
+   Stationen
+   ========================================================= */
+const STATIONS = [
+  { id:'post', no:1, name:'Poststelle', icon:'📬', topic:'Datensicherheit', wichtel:'Paula', av:'🧝‍♀️', color:'#2f6f9f',
+    intro:'Hallo, ich bin Paula! In der Poststelle kommen jeden Tag Millionen Briefe und E-Mails an – leider auch Betrüger-Mails. Zuerst brauchst du aber einen sicheren Zugang zum Werkstatt-Computer.',
+    outro:'Danke! Dank dir fällt in der Poststelle niemand mehr auf Betrüger-Mails herein. Hier ist dein Stempel!',
+    setup: () => ({}),
+    tasks:[
+      choice({ pts:3, mono:true, q:'Du bekommst deinen Zugang zum Werkstatt-Computer. <b>Welches Passwort ist am sichersten?</b>',
+        opts:[['rentier123',0],['Weihnachten2026',0],['12345678',0],['Wk7!Zimt_Rentier#9',1]],
+        expl:'Ein sicheres Passwort ist <b>lang</b> und mischt <b>Groß- und Kleinbuchstaben, Zahlen und Sonderzeichen</b>. Einfache Wörter, Namen oder Zahlenreihen errät ein Computer in Sekunden.' }),
+      choice({ pts:2, q:'<b>Welche Passwort-Regel stimmt?</b>',
+        opts:[['Ein gutes Passwort kann ich für alle meine Konten benutzen.',0],['Meiner besten Freundin oder meinem besten Freund darf ich mein Passwort verraten.',0],['Für jedes Konto ein eigenes Passwort – und niemandem verraten.',1],['Kurze Passwörter sind sicherer, weil man sie nicht aufschreiben muss.',0]],
+        expl:'Wird ein Passwort geknackt, sind sonst <b>alle</b> Konten in Gefahr. Und dein Passwort gehört nur dir.' }),
+      phishTask(),
+      choice({ pts:2, q:'<b>Was machst du mit dieser E-Mail?</b>',
+        opts:[['Ich klicke auf den Link – nur mal kurz schauen.',0],['Ich antworte und frage, ob die Mail echt ist.',0],['Ich klicke nichts an, gebe nichts ein und lösche die Mail. Wenn ich unsicher bin, frage ich eine Lehrkraft oder meine Eltern.',1],['Ich leite sie an alle weiter, damit sie gewarnt sind.',0]],
+        expl:'Bei Phishing gilt: <b>nicht klicken, nichts eingeben, nicht antworten</b>. Schon ein Klick kann gefährlich sein – und Weiterleiten verbreitet die Mail nur.' }),
+      choice({ pts:2, profi:true, mono:true, q:'Merksatz-Trick für starke Passwörter: Nimm von jedem Wort den ersten Buchstaben und übernimm Zahlen und Zeichen. <b>Welches Passwort entsteht aus diesem Satz?</b><br><i>„Mein Rentier Komet frisst jeden Tag 3 Möhren!“</i>',
+        opts:[['MRKfjT3M!',1],['mrkfjt3m',0],['MeinRentierKomet',0],['MRKfjT3M',0]],
+        expl:'Richtig ist <b>MRKfjT3M!</b> – Groß- und Kleinschreibung, die Zahl und das Ausrufezeichen bleiben erhalten. So entsteht ein starkes Passwort, das du dir trotzdem merken kannst.' })
+    ] },
+  { id:'licht', no:2, name:'Lichterabteilung', icon:'💡', topic:'Binärzahlen', wichtel:'Lumi', av:'🧝', color:'#c27c0e',
+    intro:'Hallo! In der Lichterabteilung steuern wir die Lichterketten mit <b>Bits</b>. Jede Lampe ist ein Bit: <b>an = 1</b>, <b>aus = 0</b>. Unter jeder Lampe steht ihr Wert. Zählst du die Werte der leuchtenden Lampen zusammen, bekommst du die Zahl.',
+    outro:'Super! Die Lichterketten leuchten wieder richtig. Du sprichst jetzt fließend Binär!',
+    setup: rnd => { const pool = []; for(let i = 5; i <= 30; i++){ if(i !== 8 && i !== 16) pool.push(i); } const s = shuffle(pool, rnd);
+      return { a:s[0], b:s[1], c:s[2], d:s[3], word: pick(['STERN','KEKS','NUSS','BAUM','ENGEL','ZIMT'], rnd) }; },
+    tasks:[ lampReadTask('a', 1), lampReadTask('b', 2), lampSetTask('c'), lampSetTask('d'), lampWordTask() ] },
+  { id:'pixel', no:3, name:'Pixel-Backstube', icon:'🍪', topic:'Bildcodierung', wichtel:'Krümel', av:'🧝‍♂️', color:'#a0522d',
+    intro:'Mmmh, riechst du das? In der Pixel-Backstube drucken wir Motive auf Lebkuchen. Der Drucker versteht nur Nullen und Einsen: Jedes Kästchen ist ein <b>Pixel</b>. <b>1</b> = Zuckerguss, <b>0</b> = kein Zuckerguss.',
+    outro:'Lecker! Mit dir werden unsere Lebkuchen pixelgenau. Hier ist dein Stempel!',
+    setup: rnd => { const motif = Math.floor(rnd() * MOTIFS.length); const hrow = pick([0, 3, 4], rnd);
+      const hd = shuffle(['01010','11111','01110','00100','10001','11011','10101'].filter(x => x !== HEART[hrow]), rnd).slice(0, 3);
+      return { motif, hrow, hd }; },
+    tasks:[
+      pixelTask(),
+      choice({ pts:3, mono:true, cols:true, q:'Hier ist ein kleines Pixel-Herz. <b>Welcher Code gehört zur markierten Zeile?</b>',
+        pre: ctx => miniGrid(HEART, ctx.vars.hrow),
+        opts: ctx => [[HEART[ctx.vars.hrow], 1]].concat(ctx.vars.hd.map(x => [x, 0])),
+        expl:'Jedes rote Kästchen ist eine <b>1</b>, jedes leere Kästchen eine <b>0</b> – von links nach rechts gelesen.' }),
+      choice({ pts:2, q:'Ein Schwarz-Weiß-Bild hat 8 × 8 Pixel. Jedes Pixel ist 0 oder 1. <b>Wie viele Bit braucht man, um das ganze Bild zu speichern?</b>',
+        opts:[['8 Bit',0],['16 Bit',0],['64 Bit',1],['88 Bit',0]],
+        expl:'Jedes Pixel braucht 1 Bit. 8 · 8 = <b>64 Bit</b> – das sind übrigens genau 8 Byte.' }),
+      choice({ pts:2, profi:true, q:'Zuckerguss in <b>4 Farben</b> (weiß, rot, grün, gelb): Jetzt reicht 1 Bit pro Pixel nicht mehr. <b>Wie viele Bit braucht man pro Pixel mindestens?</b>',
+        opts:[['1 Bit',0],['2 Bit',1],['3 Bit',0],['4 Bit',0]],
+        expl:'Mit <b>2 Bit</b> gibt es 4 Möglichkeiten: 00, 01, 10, 11 – eine für jede Farbe.' })
+    ] },
+  { id:'archiv', no:4, name:'Wunschzettel-Archiv', icon:'📜', topic:'Verschlüsselung', wichtel:'Archibald', av:'🧝‍♂️', color:'#7d3c98',
+    intro:'Psst, nicht so laut! Im Archiv liegen die Wunschzettel – <b>verschlüsselt</b>, damit niemand vorher die Geschenke erfährt. Wir nutzen die <b>Caesar-Verschlüsselung</b>: Jeder Buchstabe wird um eine feste Zahl im Alphabet verschoben. Diese Zahl ist der <b>Schlüssel</b>.',
+    outro:'Ausgezeichnet! Die Wunschzettel sind bei dir in sicheren Händen.',
+    setup: rnd => ({ w1: pick(['SCHLITTEN','TEDDYBAER','FAHRRAD','KOPFHOERER','SKATEBOARD','PUZZLE','ROLLSCHUHE','BRETTSPIEL','FUSSBALL'], rnd), k1: rint(2, 7, rnd),
+      w2: pick(['KEKS','ZIMT','STERN','MANDEL','GLOCKE','KERZE'], rnd), k2: rint(3, 8, rnd),
+      w3: pick(['EISBAER','RENTIER','ROBBE','POLARFUCHS','SCHNEEHASE'], rnd), k3: rint(9, 20, rnd) }),
+    tasks:[
+      inputTask({ pts:4, schedule:[4, 2], mono:true, placeholder:'Klartext',
+        q: ctx => `Entschlüssle diesen Wunschzettel! Der Schlüssel ist <b>${ctx.vars.k1}</b>.`,
+        pre: ctx => cipherPre(caesar(ctx.vars.w1, ctx.vars.k1), `<b>So geht’s:</b> Stelle die Scheibe auf Schlüssel ${ctx.vars.k1}. Suche jeden Buchstaben des Wunschzettels in der <b style="color:#c0392b">roten</b> Geheimtext-Zeile und lies den Buchstaben darüber ab.`)(),
+        check: (v, ctx) => norm(v) === ctx.vars.w1,
+        retryMsg: () => 'Prüfe jeden Buchstaben einzeln.',
+        solution: ctx => `Der Wunsch lautet: <b>${ctx.vars.w1}</b>.` }),
+      inputTask({ pts:3, schedule:[3, 1.5], mono:true, placeholder:'Geheimtext',
+        q: ctx => `Jetzt verschlüsselst du selbst! Wie lautet das Wort <b>${ctx.vars.w2}</b> mit dem Schlüssel <b>${ctx.vars.k2}</b>?`,
+        pre: ctx => cipherPre(ctx.vars.w2, `<b>So geht’s:</b> Stelle die Scheibe auf Schlüssel ${ctx.vars.k2}. Suche jeden Buchstaben in der schwarzen Klartext-Zeile und lies den roten Buchstaben darunter ab.`)(),
+        check: (v, ctx) => norm(v) === caesar(ctx.vars.w2, ctx.vars.k2),
+        retryMsg: () => 'Achte darauf: Nach Z geht es wieder bei A weiter.',
+        solution: ctx => `Verschlüsselt heißt es: <b>${caesar(ctx.vars.w2, ctx.vars.k2)}</b>.` }),
+      choice({ pts:3, q:'<b>Warum ist die Caesar-Verschlüsselung heute nicht mehr sicher?</b>',
+        opts:[['Es gibt nur 25 mögliche Schlüssel – ein Computer probiert sie in Sekundenbruchteilen alle aus.',1],['Weil man Buchstaben gar nicht verschlüsseln kann.',0],['Weil Caesar schon seit über 2000 Jahren tot ist.',0],['Weil sie nur mit Großbuchstaben funktioniert.',0]],
+        expl:'Wer einfach alle Schlüssel ausprobiert, knackt die Nachricht sofort. Das nennt man einen <b>Brute-Force-Angriff</b>. Heute nutzt man viel kompliziertere Verfahren.' }),
+      inputTask({ pts:2, profi:true, schedule:[2, 1], mono:true, placeholder:'Klartext',
+        q:'Oh nein, auf diesem Zettel fehlt der Schlüssel! Tipp: Es ist ein <b>Tier, das in der Arktis lebt</b>. Probiere mit der Scheibe verschiedene Schlüssel aus, bis ein sinnvolles Wort entsteht.',
+        pre: ctx => cipherPre(caesar(ctx.vars.w3, ctx.vars.k3), 'Drehe die Scheibe Schritt für Schritt weiter und schau, ob die ersten Buchstaben schon Sinn ergeben.')(),
+        check: (v, ctx) => norm(v) === ctx.vars.w3,
+        solution: ctx => `Das Tier ist ein <b>${ctx.vars.w3}</b> (Schlüssel ${ctx.vars.k3}).` })
+    ] },
+  { id:'news', no:5, name:'Redaktion', icon:'📰', topic:'Fake News & KI', wichtel:'Nora', av:'🧝‍♀️', color:'#c0392b',
+    intro:'Willkommen in der Redaktion der <b>Nordpol-Nachrichten</b>! Hier kommen ständig Meldungen rein – aus dem Netz, von Social Media, von Reportern. Bevor wir etwas drucken, prüfen wir: <b>Stimmt das wirklich?</b>',
+    outro:'Klasse Recherche! Mit dir haben Fake News bei uns keine Chance.',
+    setup: rnd => ({ order: shuffle([0, 1, 2, 3], rnd) }),
+    tasks:[
+      postTask(0), postTask(1), postTask(2), postTask(3),
+      aiImageTask(),
+      choice({ pts:2, q:'<b>Wie prüfst du am besten, ob eine Meldung stimmt?</b>',
+        opts:[['Ich schaue, ob seriöse Quellen dasselbe berichten.',1],['Wenn sie viele Likes hat, stimmt sie.',0],['Ich frage einen KI-Chatbot – der weiß immer alles.',0],['Wenn ein Foto dabei ist, muss sie wahr sein.',0]],
+        expl:'Vergleiche mit <b>mehreren seriösen Quellen</b>. Likes sagen nichts über die Wahrheit, Fotos können gefälscht oder KI-generiert sein – und auch KI-Chatbots machen Fehler und erfinden manchmal Dinge.' }),
+      choice({ pts:2, profi:true, q:'<b>Was ist der Unterschied zwischen einer Suchmaschine und einem KI-Chatbot?</b>',
+        opts:[['Eine Suchmaschine zeigt dir Webseiten, die du selbst prüfen kannst. Ein KI-Chatbot schreibt selbst einen neuen Text – und der kann auch falsch sein.',1],['Es gibt keinen Unterschied, beide machen genau das Gleiche.',0],['Ein KI-Chatbot kennt jede Webseite der Welt und irrt sich deshalb nie.',0],['Eine Suchmaschine erfindet Antworten, ein KI-Chatbot zeigt nur echte Quellen.',0]],
+        expl:'Ein KI-Chatbot berechnet, welche Wörter wahrscheinlich gut passen. Das klingt oft überzeugend, kann aber falsch sein. Wichtige Infos deshalb immer mit Quellen überprüfen.' })
+    ] },
+  { id:'foto', no:6, name:'Fotostudio', icon:'📸', topic:'Bildrechte', wichtel:'Flo', av:'🧝', color:'#13876f',
+    intro:'Hi! Im Fotostudio machen wir Fotos und Videos für den Werkstatt-Kanal. Aber Achtung: Nicht alles darf man einfach posten! Es gibt das <b>Recht am eigenen Bild</b> und das <b>Urheberrecht</b>. Entscheide bei jedem Fall: erlaubt oder nicht?',
+    outro:'Perfekt! Du weißt, was man posten darf – und was nicht. Das ist echt wichtig.',
+    setup: rnd => { let rest; do { rest = shuffle([1,2,3,4,5,6], rnd).slice(0, 4); } while(rest.filter(i => CARDS[i].ok).length < 2);
+      return { cards: shuffle([0].concat(rest), rnd) }; },
+    tasks:[
+      cardTask(0), cardTask(1), cardTask(2), cardTask(3), cardTask(4),
+      choice({ pts:2, profi:true, q:'Unter einem Bild steht die Lizenz <b>CC BY-NC</b>. <b>Was bedeutet das „NC“?</b>',
+        opts:[['Nicht kommerziell: Du darfst das Bild nicht nutzen, um damit Geld zu verdienen.',1],['Nur in Farbe: Das Bild darf nicht schwarz-weiß gemacht werden.',0],['No Copy: Das Bild darf man gar nicht verwenden.',0],['Nur Computer: Das Bild darf nicht ausgedruckt werden.',0]],
+        expl:'<b>NC</b> steht für „non-commercial“, also nicht kommerziell. <b>BY</b> heißt: Du musst die Urheberin oder den Urheber nennen.' })
+    ] },
+  { id:'stall', no:7, bonus:true, name:'Rentierstall', icon:'🦌', topic:'Algorithmen', wichtel:'Komet', av:'🦌', color:'#1f5c46',
+    intro:'Hey, ich bin Komet! Für Heiligabend übe ich meine Flugrouten. Aber ich fliege nur nach <b>genauen Befehlen</b> – wie ein Roboter. So eine genaue Abfolge von Befehlen nennt man <b>Algorithmus</b>. Hilfst du mir?',
+    outro:'Juhu! Mit deinem Programm finde ich jeden Weg. Du bist ein echter Programmier-Profi!',
+    setup: () => ({}),
+    tasks:[
+      traceTask(),
+      builderTask(),
+      choice({ pts:2, q:'<b>Welcher Baustein sorgt dafür, dass Befehle mehrmals ausgeführt werden?</b>',
+        opts:[['Schleife (Wiederholung)',1],['Verzweigung (falls … dann)',0],['Variable',0],['Anweisung',0]],
+        expl:'Eine <b>Schleife</b> wiederholt Befehle – so wird dein Programm kürzer.' }),
+      choice({ pts:2, q:'Komet soll ein Geschenk nur einsammeln, <b>falls</b> eins auf dem Feld liegt. <b>Welcher Baustein passt?</b>',
+        opts:[['Verzweigung: „falls Geschenk da, dann einsammeln“',1],['Schleife: „wiederhole 10-mal einsammeln“',0],['Variable: „Geschenke = 0“',0],['Anweisung: „gehe 1 vor“',0]],
+        expl:'Eine <b>Verzweigung</b> prüft eine <b>Bedingung</b>. Nur wenn sie erfüllt ist, wird der Befehl ausgeführt.' })
+    ] }
+];
+const PFLICHT = STATIONS.filter(s => !s.bonus);
+const BASIS_MAX = PFLICHT.reduce((a, s) => a + s.tasks.filter(t => !t.profi).reduce((b, t) => b + t.pts, 0), 0);
+const CHEERS = ['Weiter geht’s – du machst das super!','Gut gemacht! Hier kommt die nächste Aufgabe.','Ich bin gespannt, ob du das auch schaffst!','Du bist ein echtes Talent!','Weiter so!'];
+
+function varsFor(st){ return st.setup(mulberry32((state.seed + st.no * 7919) >>> 0)); }
+function resFor(st){ let r = state.r[st.id]; if(!r || r.length !== st.tasks.length){ r = state.r[st.id] = st.tasks.map(() => null); } return r; }
+
+function totals(){
+  let basis = 0, extra = 0, stars = 0, doneCount = 0; const per = {};
+  for(const s of STATIONS){
+    const r = state.r[s.id] || []; let b = 0, x = 0, resolved = 0;
+    s.tasks.forEach((t, i) => { const v = r[i]; if(v == null) return; resolved++; if(s.bonus || t.profi){ x += v; if(t.profi && v > 0) stars++; } else b += v; });
+    const complete = resolved === s.tasks.length;
+    per[s.id] = { b, x, resolved, complete };
+    basis += b; extra += x; if(!s.bonus && complete) doneCount++;
+  }
+  if(state.f && state.f.navi) stars++;
+  const pct = Math.min(100, Math.round((basis + extra) / BASIS_MAX * 100));
+  return { basis, extra, stars, pct, doneCount, allDone: doneCount === PFLICHT.length, per };
+}
+
+/* =========================================================
+   Ansichten
+   ========================================================= */
+function mount(el){ app.innerHTML = ''; app.append(el); window.scrollTo(0, 0); updateTop(); }
+
+function updateTop(){
+  if(!state) return;
+  const T = totals();
+  $('#topname').textContent = state.started ? displayName() + (state.partner ? ' & ' + state.partner : '') : '';
+  const tp = $('#toppts'); tp.textContent = state.started ? `⭐ ${fmt(T.basis + T.extra)} Punkte` : ''; tp.style.display = state.started ? '' : 'none';
+  const pv = $('#topprev');
+  if(!LMS.active && !pv.childNodes.length){
+    const rb = h('button', { class:'linkbtn', type:'button' }, 'zurücksetzen');
+    rb.addEventListener('click', () => { if(rb.dataset.c){ try{ localStorage.removeItem(STORE_KEY); }catch(e){} location.reload(); } else { rb.dataset.c = '1'; rb.textContent = 'Sicher? Nochmal klicken'; } });
+    pv.append(h('span', { class:'pill prev' }, 'Vorschau ohne Moodle '), rb);
+  }
+}
+
+const HOUSE_SVG = `<svg class="house" viewBox="0 0 470 240" role="img" aria-label="Die Weihnachtswerkstatt im Schnee">
+ <rect width="470" height="240" rx="18" fill="#173f5a"/>
+ <g fill="#fff"><circle cx="40" cy="30" r="1.6"/><circle cx="90" cy="60" r="1.2"/><circle cx="150" cy="22" r="1.5"/><circle cx="330" cy="28" r="1.3"/><circle cx="390" cy="52" r="1.7"/><circle cx="440" cy="24" r="1.2"/><circle cx="260" cy="16" r="1.1"/><circle cx="60" cy="92" r="1.1"/><circle cx="420" cy="96" r="1.3"/></g>
+ <circle cx="400" cy="46" r="18" fill="#fdf3c8"/><circle cx="408" cy="40" r="16" fill="#173f5a"/>
+ <path d="M0 200 Q120 180 235 196 T470 192 V240 H0Z" fill="#f4f9fc"/>
+ <rect x="292" y="52" width="24" height="44" fill="#7a4a2a"/><rect x="288" y="48" width="32" height="8" fill="#fff"/>
+ <circle cx="306" cy="36" r="7" fill="#dfe8ee" opacity=".7"/><circle cx="316" cy="22" r="9" fill="#dfe8ee" opacity=".55"/><circle cx="330" cy="10" r="10" fill="#dfe8ee" opacity=".4"/>
+ <rect x="122" y="104" width="226" height="98" fill="#b8312f"/>
+ <polygon points="104,108 235,38 366,108" fill="#1f5c46"/>
+ <path d="M104 108 L235 38 L366 108" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>
+ <g>${Array.from({length:15},(_,i)=>{const t=(i+0.5)/15; const x= t<.5? 110+250*t : 110+250*t; const y = t<.5 ? 110-140*t : 110-140*(1-t); const c=['#ff5a4e','#ffd23f','#3ddc84','#4fb3ff','#ff9f43'][i%5]; return `<circle cx="${x.toFixed(1)}" cy="${(y+6).toFixed(1)}" r="4.5" fill="${c}"/>`;}).join('')}</g>
+ <rect x="140" y="128" width="40" height="34" rx="3" fill="#ffd86b" stroke="#5e3b20" stroke-width="4"/><line x1="160" y1="128" x2="160" y2="162" stroke="#5e3b20" stroke-width="3"/>
+ <rect x="290" y="128" width="40" height="34" rx="3" fill="#ffd86b" stroke="#5e3b20" stroke-width="4"/><line x1="310" y1="128" x2="310" y2="162" stroke="#5e3b20" stroke-width="3"/>
+ <rect x="215" y="144" width="40" height="58" rx="4" fill="#5e3b20"/><circle cx="235" cy="160" r="10" fill="none" stroke="#2f8a4f" stroke-width="5"/><circle cx="235" cy="151" r="2.5" fill="#e74c3c"/>
+ <rect x="188" y="112" width="94" height="22" rx="5" fill="#8a5a34" stroke="#5e3b20" stroke-width="2"/>
+ <text x="235" y="127" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#ffe9b0">WERKSTATT</text>
+ <g><polygon points="50,200 72,150 94,200" fill="#2f7d4f"/><polygon points="56,175 72,135 88,175" fill="#358c58"/><rect x="68" y="200" width="8" height="10" fill="#7a4a2a"/></g>
+ <g><polygon points="380,204 404,146 428,204" fill="#2f7d4f"/><polygon points="386,178 404,132 422,178" fill="#358c58"/><rect x="400" y="204" width="8" height="10" fill="#7a4a2a"/></g>
+</svg>`;
+
+function viewStart(){
+  const card = h('section', { class:'card start' });
+  card.append(svgEl(HOUSE_SVG));
+  card.append(h('h1', {}, 'Praktikum in der Weihnachtswerkstatt'));
+  card.append(h('p', { class:'lead' }, 'Die Weihnachtswerkstatt am Nordpol sucht Praktikantinnen und Praktikanten! In sechs Abteilungen zeigen dir die Wichtel, wie bei ihnen Technik und Medien funktionieren.'));
+  card.append(h('ul', { class:'steps' },
+    h('li', {}, '🏠 Besuche alle 6 Abteilungen – die Reihenfolge ist egal.'),
+    h('li', {}, '🔖 Für jede Abteilung bekommst du einen Stempel in deinen Praktikumspass.'),
+    h('li', {}, '⭐ Profi-Aufgaben sind freiwillig und bringen Bonuspunkte.'),
+    h('li', {}, '📜 Mit vollem Pass gibt es dein Praktikumszeugnis – und der geheime Rentierstall öffnet sich.')));
+  const form = h('div', { class:'form' });
+  let nameInp = null;
+  const ln = lmsName();
+  if(ln) form.append(h('div', { class:'who' }, 'Praktikant/in: ', h('b', {}, ln)));
+  else { nameInp = h('input', { class:'inp', type:'text', placeholder:'Vor- und Nachname', maxlength:'40', value: state.name || '' }); form.append(h('label', {}, 'Dein Name', nameInp)); }
+  const partner = h('input', { class:'inp', type:'text', placeholder:'nur bei Partnerarbeit ausfüllen', maxlength:'40', value: state.partner || '' });
+  form.append(h('label', {}, 'Name deiner Partnerin / deines Partners (freiwillig)', partner));
+  const btn = h('button', { class:'btn primary big', type:'button' }, 'Praktikum beginnen 🎄');
+  btn.addEventListener('click', () => {
+    if(nameInp){ const v = nameInp.value.trim(); if(!v){ nameInp.focus(); nameInp.classList.add('shake'); setTimeout(() => nameInp.classList.remove('shake'), 450); return; } state.name = v.slice(0, 40); }
+    state.partner = partner.value.trim().slice(0, 40);
+    state.started = true;
+    if(state.partner && !state.pw){ writeInteraction('partner', 'fill-in', state.partner, 'neutral', null); state.pw = 1; }
+    report(); viewHub();
+  });
+  form.append(btn);
+  card.append(form);
+  mount(card);
+}
+
+function viewHub(){
+  const T = totals();
+  const roof = svgEl(`<svg viewBox="0 0 800 122" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="590" y="18" width="40" height="70" fill="#7a4a2a"/><rect x="584" y="12" width="52" height="12" fill="#fff"/>
+    <polygon points="0,122 400,6 800,122" fill="#1f5c46"/>
+    <path d="M0 122 L400 6 L800 122" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></svg>`);
+  const house = h('div', { class:'houseb' },
+    h('div', { class:'roofwrap' }, roof, h('div', { class:'roof-sign serif' }, 'Weihnachtswerkstatt')),
+    h('div', { class:'lights' }, Array.from({ length:22 }, (_, i) => h('span', { class:'l' + (i % 5), style:`--d:${(i % 4) * 0.35}s` }))));
+  const rooms = h('div', { class:'rooms' });
+  PFLICHT.forEach(s => {
+    const p = T.per[s.id];
+    const b = h('button', { class:'room' + (p.complete ? ' done' : ''), type:'button', style:`--rc:${s.color}` },
+      h('div', { class:'ricon' }, s.icon), h('div', { class:'rname serif' }, s.name), h('div', { class:'rtopic' }, s.topic),
+      h('div', { class:'rwho' }, s.av + ' ' + s.wichtel),
+      p.complete ? h('div', { class:'rstamp' }, 'ERLEDIGT', h('small', {}, fmt(p.b) + ' / 10 Punkte'))
+                 : h('div', { class:'rstat' + (p.resolved ? ' go' : '') }, p.resolved ? `In Arbeit · ${p.resolved} von ${s.tasks.length} Aufgaben` : 'Noch nicht besucht'));
+    b.addEventListener('click', () => viewStation(s));
+    rooms.append(b);
+  });
+  house.append(rooms);
+
+  const pass = h('div', { class:'pass' },
+    h('div', { class:'pass-h' }, 'PRAKTIKUMSPASS'),
+    h('div', { class:'pass-name' }, displayName() + (state.partner ? ' & ' + state.partner : '')));
+  const slots = h('div', { class:'slots' });
+  PFLICHT.forEach(s => { const c = T.per[s.id].complete; slots.append(h('div', { class:'slot' + (c ? ' got' : ''), title:s.name }, c ? s.icon : String(s.no))); });
+  pass.append(slots,
+    h('div', { class:'pass-row' }, h('span', {}, `Stempel: ${T.doneCount} von 6`), h('span', {}, `Punkte: ${fmt(T.basis + T.extra)}`)),
+    h('div', { class:'bar' }, h('i', { style:`width:${Math.round(T.doneCount / 6 * 100)}%` })));
+  const zb = h('button', { class:'btn primary', type:'button', disabled: !T.allDone }, T.allDone ? '📜 Zeugnis abholen' : '📜 Zeugnis gibt’s bei vollem Pass');
+  zb.addEventListener('click', viewZeugnis); pass.append(zb);
+
+  const st = STATIONS.find(s => s.bonus), sp = T.per[st.id];
+  const stall = h('button', { class:'stallc' + (T.allDone ? '' : ' locked'), type:'button' },
+    h('h3', { class:'serif' }, (T.allDone ? '🦌' : '🔒') + ' Rentierstall · Bonus'),
+    h('p', {}, !T.allDone ? 'Öffnet sich, wenn dein Praktikumspass voll ist.' : sp.complete ? `Geschafft! ${fmt(sp.x)} Bonuspunkte` : sp.resolved ? `In Arbeit · ${sp.resolved} von ${st.tasks.length} Aufgaben` : 'Offen! Hilf Rentier Komet beim Programmieren seiner Flugroute.'));
+  stall.addEventListener('click', () => { if(T.allDone) viewStation(st); else toast('Erst den Praktikumspass füllen! 🔖'); });
+
+  const tip = T.doneCount === 0 ? 'Willkommen! Ich bin <b>Oberwichtelin Frieda</b>. Klicke auf eine Abteilung – die Reihenfolge ist egal. Viel Spaß!'
+    : T.allDone ? (sp.complete ? 'Wow, alles geschafft – sogar der Rentierstall! Du bist unser bester Praktikant / unsere beste Praktikantin.' : 'Fantastisch, dein Pass ist voll! Hol dir dein Zeugnis – und schau mal in den <b>Rentierstall</b>.')
+    : `Super, schon <b>${T.doneCount}</b> ${T.doneCount === 1 ? 'Stempel' : 'Stempel'}! Noch ${6 - T.doneCount} ${6 - T.doneCount === 1 ? 'Abteilung' : 'Abteilungen'}, dann ist dein Pass voll.`;
+  const frieda = h('div', { class:'frieda' }, h('div', { class:'fav' }, '🧝‍♀️'), h('div', { class:'fbub', html:tip }));
+
+  mount(h('section', { class:'hub' }, h('div', { class:'hub-left' }, house), h('div', { class:'hub-right' }, pass, stall, frieda)));
+}
+
+function viewStation(st){
+  if(st.bonus && !totals().allDone){ viewHub(); return; }
+  const vars = varsFor(st), res = resFor(st);
+  const back = h('button', { class:'btn ghost', type:'button' }, '← Werkstattplan');
+  back.addEventListener('click', viewHub);
+  const dots = h('div', { class:'dots', 'aria-label':'Fortschritt' }), pts = h('div', { class:'stpts' });
+  const head = h('div', { class:'st-head' }, back,
+    h('div', { class:'st-title' }, h('span', { class:'st-icon' }, st.icon), h('div', {}, h('h2', {}, st.name + (st.bonus ? ' (Bonus)' : '')), h('small', {}, 'Thema: ' + st.topic))),
+    dots, pts);
+  const bubble = h('div', { class:'bubble' });
+  const guide = h('div', { class:'guide' }, h('div', { class:'gav' }, st.av), bubble);
+  const body = h('div', { class:'task' }), foot = h('div', { class:'st-foot' });
+  mount(h('section', { class:'station', style:`--rc:${st.color}` }, head, guide, body, foot));
+
+  function refresh(cur){
+    dots.innerHTML = '';
+    st.tasks.forEach((t, i) => { const v = res[i]; let cls = 'dot';
+      if(v != null) cls += v >= t.pts ? ' full' : (v > 0 ? ' part' : ' zero');
+      if(i === cur) cls += ' cur'; if(t.profi) cls += ' profi';
+      dots.append(h('span', { class:cls, title: t.profi ? 'Profi-Aufgabe (freiwillig)' : 'Aufgabe ' + (i + 1) }, t.profi ? '★' : '')); });
+    const p = totals().per[st.id];
+    pts.innerHTML = st.bonus ? `<b>${fmt(p.x)}</b> Bonuspunkte` : `<b>${fmt(p.b)}</b> / 10 Punkte` + (p.x > 0 ? ` <span class="plus">+${fmt(p.x)} ⭐</span>` : '');
+  }
+  function say(html){ bubble.innerHTML = `<b>${st.wichtel}:</b> ${html}`; }
+  function next(){ const i = res.findIndex(v => v == null); if(i < 0) finish(); else renderTask(i); }
+  function renderTask(i){
+    const t = st.tasks[i];
+    body.innerHTML = ''; foot.innerHTML = ''; refresh(i);
+    window.scrollTo(0, 0);
+    say(res.every(v => v == null) ? st.intro : pick(CHEERS));
+    const box = h('div', { class:'tbox' + (t.profi ? ' profi' : '') }); body.append(box);
+    let resolved = false;
+    const ctx = { vars, station:st, done(p){
+      if(resolved) return; resolved = true;
+      res[i] = r05(p); report(); refresh(-1);
+      const more = res.some(v => v == null);
+      const nb = h('button', { class:'btn primary big', type:'button' }, more ? 'Weiter →' : 'Abteilung abschließen ✓');
+      nb.addEventListener('click', next); foot.append(nb);
+      setTimeout(() => { try{ nb.scrollIntoView({ behavior:'smooth', block:'nearest' }); }catch(e){} }, 120);
+    } };
+    if(t.profi){
+      box.append(h('div', { class:'profi-badge' }, '⭐ Profi-Aufgabe · freiwillig · Bonuspunkte'));
+      const ask = h('div', { class:'profi-ask' }, h('p', {}, 'Lust auf eine Extra-Herausforderung? Profi-Aufgaben sind etwas kniffliger. Du kannst sie auch überspringen – dann verlierst du keine Punkte.'));
+      const yes = h('button', { class:'btn primary', type:'button' }, 'Ich probier’s! 💪'), no = h('button', { class:'btn ghost', type:'button' }, 'Überspringen');
+      ask.append(h('div', { class:'duo', style:'justify-content:flex-start' }, yes, no)); box.append(ask);
+      yes.addEventListener('click', () => { ask.remove(); t.render(box, ctx); });
+      no.addEventListener('click', () => { ask.remove(); box.append(h('p', { class:'muted' }, 'Profi-Aufgabe übersprungen.')); ctx.done(0); });
+    } else t.render(box, ctx);
+  }
+  function finish(){
+    const first = !state.w[st.id];
+    let p = totals().per[st.id];
+    if(first){
+      const resp = st.bonus ? `Bonus: ${fmt(p.x)} Punkte` : `${fmt(p.b)} von 10 Punkten` + (p.x > 0 ? `, Profi +${fmt(p.x)}` : '');
+      writeInteraction('station_' + st.id, 'performance', resp, String(r05(st.bonus ? p.x : p.b)), 10);
+      state.w[st.id] = 1; report();
+    }
+    p = totals().per[st.id];
+    body.innerHTML = ''; foot.innerHTML = ''; refresh(-1);
+    say(first ? st.outro : 'Hier siehst du dein Ergebnis aus dieser Abteilung.');
+    const val = st.bonus ? p.x : p.b;
+    const stamp = h('div', { class:'bigstamp' + (first ? ' anim' : '') }, h('div', { class:'bs-icon' }, st.icon), h('div', { class:'bs-t' }, st.bonus ? 'BONUS' : 'ERLEDIGT'), h('div', { class:'bs-n' }, st.name.toUpperCase()));
+    const sum = h('div', { class:'donesum' },
+      h('div', { class:'big' }, st.bonus ? `${fmt(p.x)} Bonuspunkte` : `${fmt(p.b)} von 10 Punkten`),
+      (!st.bonus && p.x > 0) ? h('div', {}, `+ ${fmt(p.x)} Profi-Bonuspunkte ⭐`) : null,
+      h('div', { class:'starsline' }, starStr(val)));
+    body.append(h('div', { class:'donebox' }, stamp, sum));
+    const T = totals();
+    const nb = h('button', { class:'btn primary big', type:'button' }, (first && !st.bonus && T.allDone) ? 'Dein Pass ist voll – zum Werkstattplan! 🎉' : '← Zurück zum Werkstattplan');
+    nb.addEventListener('click', viewHub); foot.append(nb);
+    if(first) toast(st.bonus ? 'Bonus geschafft! 🦌' : `Stempel erhalten: ${st.name} 🔖`);
+  }
+  next();
+}
+
+function zText(pct){
+  if(pct >= 90) return 'Die übertragenen Aufgaben wurden <b>stets zu unserer vollsten Zufriedenheit</b> erledigt. Die Werkstatt würde sich über eine Rückkehr sehr freuen!';
+  if(pct >= 75) return 'Die übertragenen Aufgaben wurden <b>stets zu unserer vollen Zufriedenheit</b> erledigt.';
+  if(pct >= 50) return 'Die übertragenen Aufgaben wurden <b>zu unserer Zufriedenheit</b> erledigt.';
+  return 'Im Praktikum wurde engagiert mitgearbeitet und es gab viel Neues zu entdecken.';
+}
+function viewZeugnis(){
+  const T = totals(); if(!T.allDone){ viewHub(); return; }
+  const date = new Date().toLocaleDateString('de-DE', { day:'numeric', month:'long', year:'numeric' });
+  const nm = displayName() + (state.partner ? ' und ' + state.partner : '');
+  const z = h('section', { class:'zeugnis' });
+  z.append(h('div', { class:'z-top' }, h('div', { class:'z-logo' }, '🎄'), h('div', {}, h('div', { class:'z-org' }, 'Weihnachtswerkstatt am Nordpol'), h('div', { class:'z-sub' }, 'Abteilung für Technik & Medien'))));
+  z.append(h('h1', {}, 'Praktikumszeugnis'));
+  z.append(h('p', { class:'z-intro', html:`<b>${esc(nm)}</b> ${state.partner ? 'haben' : 'hat'} am ${date} ein Praktikum in unserer Weihnachtswerkstatt absolviert und dabei folgende Abteilungen kennengelernt:` }));
+  const tb = h('tbody');
+  PFLICHT.forEach(s => { const p = T.per[s.id]; tb.append(h('tr', {}, h('td', {}, s.icon + ' ' + s.name), h('td', {}, s.topic), h('td', {}, fmt(p.b) + ' / 10'), h('td', { class:'stars' }, starStr(p.b)))); });
+  const bs = STATIONS.find(s => s.bonus), bp = T.per[bs.id];
+  tb.append(h('tr', { class:'bonusrow' }, h('td', {}, '🦌 Rentierstall'), h('td', {}, 'Algorithmen (Bonus)'), h('td', {}, bp.complete ? fmt(bp.x) + ' Bonus' : (bp.resolved ? 'begonnen' : '–')), h('td', {}, bp.complete ? '✔' : '')));
+  z.append(h('table', { class:'z-tab' }, h('thead', {}, h('tr', {}, h('th', {}, 'Abteilung'), h('th', {}, 'Thema'), h('th', {}, 'Punkte'), h('th', {}, 'Bewertung'))), tb));
+  z.append(h('div', { class:'z-result' }, h('div', { class:'z-pct' }, T.pct + ' %'),
+    h('div', {}, h('div', { class:'z-txt', html: zText(T.pct) }), h('div', { class:'z-extra' }, `Profi-Sterne: ${T.stars} ⭐ · Punkte gesamt: ${fmt(T.basis + T.extra)} (davon ${fmt(T.extra)} Bonuspunkte)`))));
+  z.append(h('div', { class:'z-sign' }, h('div', {}, h('div', { class:'sigline' }, 'Frieda'), h('div', { class:'sigcap' }, 'Oberwichtelin Frieda, Werkstattleitung')),
+    h('div', { class:'z-seal' }, h('span', {}, '★ NORDPOL ★'), h('b', {}, 'GEPRÜFT'), h('span', {}, 'Weihnachts-'), h('span', {}, 'werkstatt'))));
+  const pr = h('button', { class:'btn ghost', type:'button' }, '🖨 Drucken'); pr.addEventListener('click', () => window.print());
+  const hb = h('button', { class:'btn ghost', type:'button' }, '← Werkstattplan'); hb.addEventListener('click', viewHub);
+  const btns = h('div', { class:'z-btns noprint' }, pr, hb);
+  if(!bp.complete){ const bk = h('button', { class:'btn primary', type:'button' }, '🦌 Weiter zum Rentierstall (Bonus)'); bk.addEventListener('click', () => viewStation(bs)); btns.append(bk); }
+  const note = h('p', { class:'z-note noprint' }, LMS.active ? '✅ Dein Ergebnis (' + T.pct + ' %) wurde an Moodle übermittelt.' : 'Vorschau-Modus: Ohne Moodle wird kein Ergebnis übertragen.');
+  mount(h('div', { class:'zwrap' }, z, btns, note));
+}
+
+/* =========================================================
+   Start
+   ========================================================= */
+LMS.init();
+state = loadState() || { v:1, seed: Math.floor(Math.random() * 1e9), name:'', partner:'', started:false, r:{}, w:{}, pw:0, f:{}, ic:0 };
+state.r = state.r || {}; state.w = state.w || {}; state.f = state.f || {};
+if(LMS.active){
+  const ls = LMS.get('cmi.core.lesson_status');
+  if(!ls || ls === 'not attempted'){ LMS.set('cmi.core.lesson_status', 'incomplete'); LMS.commit(); }
+}
+if(state.started) viewHub(); else viewStart();
+
+})();
+</script>
+</body>
+</html>
