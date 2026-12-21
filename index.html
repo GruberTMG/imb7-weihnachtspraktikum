@@ -1301,9 +1301,9 @@ function viewStart(){
   let nameInp = null;
   const ln = lmsName();
   if(ln) form.append(h('div', { class:'who' }, 'Praktikant/in: ', h('b', {}, ln)));
-  else { nameInp = h('input', { class:'inp', type:'text', placeholder:'Vor- und Nachname', maxlength:'40', value: state.name || '' }); form.append(h('label', {}, 'Dein Name', nameInp)); }
+  else { nameInp = h('input', { class:'inp', type:'text', placeholder:'Vorname', maxlength:'40', value: state.name || '' }); form.append(h('label', {}, 'Dein Vorname', nameInp)); }
   const partner = h('input', { class:'inp', type:'text', placeholder:'nur bei Partnerarbeit ausfüllen', maxlength:'40', value: state.partner || '' });
-  form.append(h('label', {}, 'Name deiner Partnerin / deines Partners (freiwillig)', partner));
+  form.append(h('label', {}, 'Vorname deiner Partnerin / deines Partners (freiwillig)', partner));
   const btn = h('button', { class:'btn primary big', type:'button' }, 'Praktikum beginnen 🎄');
   btn.addEventListener('click', () => {
     if(nameInp){ const v = nameInp.value.trim(); if(!v){ nameInp.focus(); nameInp.classList.add('shake'); setTimeout(() => nameInp.classList.remove('shake'), 450); return; } state.name = v.slice(0, 40); }
@@ -1484,5 +1484,13 @@ if(state.started) viewHub(); else viewStart();
 
 })();
 </script>
+<!-- Fußzeile mit Pflichtlinks -->
+<style>
+.pflichtlinks{position:relative;z-index:2;padding:20px 16px 28px;text-align:center;color:#eef4f2;font-size:.9rem;line-height:1.5}
+.pflichtlinks a{color:inherit;text-decoration:underline;padding:6px 8px;display:inline-block}
+@media print{.pflichtlinks{display:none!important}}
+</style>
+<div class="pflichtlinks" role="contentinfo"><a href="https://grubertmg.github.io/impressum.html" target="_blank" rel="noopener">Impressum</a> · <a href="https://grubertmg.github.io/datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></div>
+
 </body>
 </html>
